@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { BarChart3, Bot, Database, Download, FileText, Image as ImageIcon, LogOut, Pill, Send, Trash2, Upload, Check, Copy, ClipboardList, ShieldAlert, UserPlus, TrendingUp } from 'lucide-react';
+import { BarChart3, Bot, Database, Download, FileText, Image as ImageIcon, LogOut, Menu, Pill, Send, Trash2, Upload, Check, Copy, ClipboardList, ShieldAlert, UserPlus, TrendingUp } from 'lucide-react';
 import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
 import type { Dish, DishPhoto, DishVersion, Invite, MedicationRule, Profile } from '../lib/types';
@@ -56,7 +56,7 @@ type TrendRow = {
 };
 
 export default function AdminApp(props: Props) {
-  const [tab, setTab] = useState<AdminTab>('overview');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Dish> & { name: string; category: string } | null>(null);
   const [csvReport, setCsvReport] = useState<string | null>(null);
   const [zipReport, setZipReport] = useState<string | null>(null);
@@ -612,8 +612,13 @@ export default function AdminApp(props: Props) {
   };
 
   return (
-    <div className="app-shell admin-shell">
-      <aside className="sidebar admin-sidebar">
+        <div className="app-shell admin-shell">
+      <button className="mobile-menu-btn" onClick={() => setMenuOpen(true)} aria-label="Mở menu"><Menu size={22} /></button>
+      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
+      <aside className={`sidebar admin-sidebar ${menuOpen ? 'sidebar-open' : ''}`}>    <div className="app-shell admin-shell">
+      <button className="mobile-menu-btn" onClick={() => setMenuOpen(true)} aria-label="Mở menu"><Menu size={22} /></button>
+      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
+      <aside className={`sidebar admin-sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-block">
           <div className="brand-mark admin-mark"><Database size={22} strokeWidth={2.5} /></div>
           <div>
@@ -626,7 +631,7 @@ export default function AdminApp(props: Props) {
             ['overview', 'Tổng quan'],
             ['accounts', 'Tài khoản'],
             ['dishes', 'Ngân hàng món ăn'],
-            ['photos', 'Ảnh món ăn'],
+            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => { setTab(key); setMenuOpen(false); }}>
             ['research', 'Nghiên cứu & xuất dữ liệu'],
             ['medrules', 'Quy tắc thuốc – thực phẩm'],
             ['aisetup', 'Cấu hình AI'],
