@@ -51,7 +51,7 @@ type Props = {
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 export default function PatientApp(props: Props) {
-  const [tab, setTab] = useState<Tab>('overview');
+    const [menuOpen, setMenuOpen] = useState(false);
   const [surveyScores, setSurveyScores] = useState<{ dics: number | null; sdsca: number | null } | null>(null);
   const date = today();
 
