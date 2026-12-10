@@ -31,6 +31,18 @@ type BarcodeDetectorLike = {
   detect: (source: HTMLVideoElement) => Promise<{ rawValue?: string }[]>;
 };
 
+// Lưu sản phẩm: thử thêm mới; nếu đã có (trùng mã vạch) thì chỉ cập nhật các cột được phép.
+async function persistProduct(row: Saved): Promise<boolean> {
+  const { error: insErr } = await supabase.from('packaged_products').insert(row);
+  if (!insErr) return true;
+  if (insErr.code !== '23505') return false;
+  const { error: updErr } = await supabase.from('packaged_products').update({
+    name: row.name, serving_label: row.serving_label, calories: row.calories,
+    carbs: row.carbs, protein: row.protein, fat: row.fat, sugar: row.sugar,
+  }).eq('barcode', row.barcode);
+  return !updErr;
+}
+
 // Tra thẳng Open Food Facts từ trình duyệt khi hàm máy chủ báo lỗi (OFF trả HTTP 404 nếu chưa có sản phẩm).
 async function directLookup(barcode: string): Promise<BarcodeLookup> {
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_vi,serving_size,nutriments`;
@@ -68,6 +80,8 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedOk, setSavedOk] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+  const [man, setMan] = useState({ name: '', serving: '', kcal: '', carbs: '', sugar: '', protein: '', fat: '' });
   const [camOn, setCamOn] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -93,6 +107,7 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
     setError(null);
     setResult(null);
     setSavedOk(false);
+    setNotFound(false);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) { setError('Phiên đăng nhập hết hạn. Hãy đăng nhập lại.'); return; }
@@ -108,7 +123,7 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
       } else if (!response.ok) {
         setError(body?.error ?? 'Không tra được sản phẩm. Hãy thử lại.'); return;
       }
-      if (!body?.found) { setError('Chưa tìm thấy sản phẩm này trong kho dữ liệu mở Open Food Facts. Bạn có thể thử sản phẩm khác.'); return; }
+      if (!body?.found) { setError('Chưa tìm thấy sản phẩm này trong kho dữ liệu mở Open Food Facts. Bạn có thể tự nhập thông tin từ nhãn bao bì ở dưới.'); setNotFound(true); return; }
       setResult(body as BarcodeLookup);
       stopCamera();
     } catch {
@@ -217,6 +232,29 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
         {error && <p className="form-error">{error}</p>}
       </section>
 
+      {notFound && (
+        <section className="card-soft">
+          <h3>Tự nhập thông tin từ nhãn bao bì</h3>
+          <p className="empty-note">Nhìn bảng "Thông tin dinh dưỡng" trên bao bì và nhập số tính trên 100 g (hoặc 100 ml). App sẽ quy đổi theo lượng bạn định ăn ({portion} g/ml). Có thể để trống ô nào chưa biết.</p>
+          <label className="field"><span>Tên sản phẩm *</span>
+            <input value={man.name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMan({ ...man, name: e.target.value })} placeholder="VD: Snack rong biển" /></label>
+          <label className="field"><span>Khẩu phần ghi trên bao bì (không bắt buộc)</span>
+            <input value={man.serving} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMan({ ...man, serving: e.target.value })} placeholder="VD: 1 gói 30 g" /></label>
+          <label className="field"><span>Năng lượng (kcal / 100 g)</span>
+            <input inputMode="decimal" value={man.kcal} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMan({ ...man, kcal: e.target.value })} /></label>
+          <label className="field"><span>Carbohydrate (g / 100 g)</span>
+            <input inputMode="decimal" value={man.carbs} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMan({ ...man, carbs: e.target.value })} /></label>
+          <label className="field"><span>Đường (g / 100 g)</span>
+            <input inputMode="decimal" value={man.sugar} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMan({ ...man, sugar: e.target.value })} /></label>
+          <label className="field"><span>Đạm (g / 100 g)</span>
+            <input inputMode="decimal" value={man.protein} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMan({ ...man, protein: e.target.value })} /></label>
+          <label className="field"><span>Chất béo (g / 100 g)</span>
+            <input inputMode="decimal" value={man.fat} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMan({ ...man, fat: e.target.value })} /></label>
+          <button className="primary-button" onClick={() => void saveManual()} disabled={busy}><Check size={17} /> Lưu sản phẩm này</button>
+        </section>
+      )}
+      {savedOk && !result?.found && <p className="ok-note"><Check size={16} /> Đã lưu sản phẩm vào danh sách của bạn.</p>}
+
       {result?.found && (
         <section className="card-soft">
           <h3><Barcode size={17} /> {result.name}</h3>
@@ -241,20 +279,56 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
 
   async function save(): Promise<void> {
     if (!result?.found || !result.name) return;
-    const row = {
+    const cal = scale(result.caloriesPer100g);
+    const row: Saved = {
       barcode: result.barcode,
       name: result.name,
       serving_label: result.servingLabel ?? null,
-      calories: scale(result.caloriesPer100g),
+      calories: cal == null ? null : Math.round(cal),
       carbs: scale(result.carbsPer100g),
       protein: scale(result.proteinPer100g),
       fat: scale(result.fatPer100g),
       sugar: scale(result.sugarPer100g),
       source: 'openfoodfacts',
     };
-    const { error: err } = await supabase.from('packaged_products').upsert(row);
-    if (err) { setError('Không lưu được sản phẩm. Hãy thử lại.'); return; }
+    if (!(await persistProduct(row))) { setError('Không lưu được sản phẩm. Hãy thử lại.'); return; }
     setSavedOk(true);
-    onSaved(row as Saved);
+    onSaved(row);
+  }
+
+  async function saveManual(): Promise<void> {
+    const barcode = code.replace(/\D/g, '');
+    const name = man.name.trim();
+    if (barcode.length < 8) { setError('Hãy nhập mã vạch 8–13 số ở trên.'); return; }
+    if (!name) { setError('Hãy nhập tên sản phẩm.'); return; }
+    const per100 = (v: string): number | null => {
+      if (v.trim() === '') return null;
+      const n = Number(v.replace(',', '.'));
+      return Number.isFinite(n) && n >= 0 && n <= 1000 ? n : null;
+    };
+    const sc = (v: string): number | null => {
+      const n = per100(v);
+      return n == null ? null : Math.round(n * portion / 10) / 10;
+    };
+    const cal = sc(man.kcal);
+    const row: Saved = {
+      barcode,
+      name: name.slice(0, 120),
+      serving_label: man.serving.trim() ? man.serving.trim().slice(0, 60) : null,
+      calories: cal == null ? null : Math.round(cal),
+      carbs: sc(man.carbs),
+      protein: sc(man.protein),
+      fat: sc(man.fat),
+      sugar: sc(man.sugar),
+      source: 'manual',
+    };
+    setBusy(true);
+    const ok = await persistProduct(row);
+    setBusy(false);
+    if (!ok) { setError('Không lưu được sản phẩm. Hãy thử lại.'); return; }
+    setError(null);
+    setNotFound(false);
+    setSavedOk(true);
+    onSaved(row);
   }
 }
