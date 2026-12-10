@@ -1,0 +1,17 @@
+{
+  "projectId": "73399629",
+  "functions": {
+    "admin-ops": {
+      "hasChanged": false,
+      "hash": "585f9c5878afe1605ca2070a09ffa1d8ccd5e6437ef340f05e7919539985c6eb"
+    },
+    "lookup-barcode": {
+      "hasChanged": false,
+      "hash": "043c4318e80f5e29ae674a176156d17ddbbf59b54051c798f849e9c93704a226"
+    },
+    "scan-meal": {
+      "hasChanged": false,
+      "hash": "3e8a93844ac5f6d76ded590a8a63e957920e3363a3b747473c97068b9a61f6cc"
+    }
+  }
+}
