@@ -1,0 +1,13 @@
+# Supabase Edge Functions
+
+[functions.scan-meal]
+verify_jwt = true
+entrypoint = "./functions/scan-meal/index.ts"
+
+[functions.admin-ops]
+verify_jwt = true
+entrypoint = "./functions/admin-ops/index.ts"
+
+[functions.lookup-barcode]
+verify_jwt = true
+entrypoint = "./functions/lookup-barcode/index.ts"

@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { Check, Circle, Clock3, Plus, Trash2 } from 'lucide-react';
+import type { Reminder, PlanEntry, Profile } from '../lib/types';
+import { MEAL_LABEL } from '../lib/types';
+
+type Props = {
+  reminders: Reminder[];
+  plan: PlanEntry[];
+  profile: Profile | null;
+  onAddReminder: (r: { title: string; reminder_type: Reminder['reminder_type']; time_of_day: string }) => Promise<void>;
+  onToggleReminder: (r: Reminder) => Promise<void>;
+  onDeleteReminder: (id: string) => Promise<void>;
+  onToggleMeal: (entry: PlanEntry) => Promise<void>;
+};
+
+const typeLabel: Record<Reminder['reminder_type'], string> = {
+  meal: 'Bữa ăn', medication: 'Uống thuốc', activity: 'Vận động',
+  appointment: 'Tái khám', lab: 'Xét nghiệm', weight: 'Cân nặng',
+};
+
+export default function Reminders({ reminders, plan, profile, onAddReminder, onToggleReminder, onDeleteReminder, onToggleMeal }: Props) {
+  const [title, setTitle] = useState('');
+  const [type, setType] = useState<Reminder['reminder_type']>('medication');
+  const [time, setTime] = useState('07:30');
+  const [busy, setBusy] = useState(false);
+
+  const add = async (): Promise<void> => {
+    if (!title.trim()) return;
+    setBusy(true);
+    await onAddReminder({ title: title.trim(), reminder_type: type, time_of_day: time });
+    setTitle('');
+    setBusy(false);
+  };
+
+  return (
+    <div className="page-stack">
+      <header className="page-head">
+        <h1>Lịch nhắc</h1>
+        <p>Nhắc uống thuốc theo giờ bạn khai báo. Website không tự đổi liều hay giờ uống thuốc của bạn.</p>
+      </header>
+
+      <section className="card-soft">
+        <h3><Clock3 size={17} /> Lịch trong ngày</h3>
+        {plan.length === 0 && reminders.length === 0 && <p className="empty-note">Chưa có lịch nào hôm nay.</p>}
+        <ul className="reminder-list">
+          {plan.map((entry: PlanEntry) => (
+            <li key={entry.id}>
+              <span className="reminder-time">{MEAL_LABEL[entry.meal_type]}</span>
+              <div className="reminder-copy"><strong>{entry.dish_name}</strong><p>Khẩu phần: {entry.portion}</p></div>
+              <button className={`check-button ${entry.done ? 'checked' : ''}`} onClick={() => onToggleMeal(entry)}
+                aria-label={entry.done ? 'Bỏ đánh dấu' : 'Đánh dấu đã ăn'}>
+                {entry.done ? <Check size={16} /> : <Circle size={14} />}
+              </button>
+            </li>
+          ))}
+          {reminders.map((r: Reminder) => (
+            <li key={r.id}>
+              <span className="reminder-time">{r.time_of_day.slice(0, 5)}</span>
+              <div className="reminder-copy">
+                <strong>{r.title}</strong>
+                <p>{typeLabel[r.reminder_type]}{r.detail ? ` · ${r.detail}` : ''}</p>
+              </div>
+              <button className={`check-button ${r.done_today ? 'checked' : ''}`} onClick={() => onToggleReminder(r)}
+                aria-label={r.done_today ? 'Bỏ đánh dấu đã làm' : 'Đánh dấu đã làm'}>
+                {r.done_today ? <Check size={16} /> : <Circle size={14} />}
+              </button>
+              <button className="icon-plain" onClick={() => onDeleteReminder(r.id)} aria-label="Xóa lịch nhắc"><Trash2 size={16} /></button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="card-soft">
+        <h3><Plus size={17} /> Thêm lịch nhắc</h3>
+        <div className="field-grid">
+          <label className="field"><span>Việc cần nhắc</span>
+            <input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} placeholder="VD: Uống Metformin" /></label>
+          <label className="field"><span>Loại</span>
+            <select value={type} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setType(e.target.value as Reminder['reminder_type'])}>
+              {Object.entries(typeLabel).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select></label>
+          <label className="field"><span>Giờ</span>
+            <input type="time" value={time} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTime(e.target.value)} /></label>
+        </div>
+        <button className="primary-button" onClick={add} disabled={busy || !title.trim()}>Thêm vào lịch</button>
+      </section>
+
+      <section className="safety-note">
+        <div className="safety-mark">i</div>
+        <p><strong>Lưu ý an toàn:</strong> Không tự thay đổi liều thuốc. Nếu thấy mệt, run tay hoặc vã mồ hôi, hãy kiểm tra đường huyết và liên hệ nhân viên y tế.</p>
+      </section>
+
+      {profile?.research_code && (
+        <p className="empty-note">Mã nghiên cứu của bạn: <strong>{profile.research_code}</strong> (dùng khi trao đổi với nhóm nghiên cứu, không chứa thông tin cá nhân).</p>
+      )}
+    </div>
+  );
+}
