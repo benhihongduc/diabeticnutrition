@@ -56,6 +56,7 @@ type TrendRow = {
 };
 
 export default function AdminApp(props: Props) {
+  const [tab, setTab] = useState<AdminTab>('overview');
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Dish> & { name: string; category: string } | null>(null);
   const [csvReport, setCsvReport] = useState<string | null>(null);
@@ -612,10 +613,7 @@ export default function AdminApp(props: Props) {
   };
 
   return (
-        <div className="app-shell admin-shell">
-      <button className="mobile-menu-btn" onClick={() => setMenuOpen(true)} aria-label="Mở menu"><Menu size={22} /></button>
-      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
-      <aside className={`sidebar admin-sidebar ${menuOpen ? 'sidebar-open' : ''}`}>    <div className="app-shell admin-shell">
+    <div className="app-shell admin-shell">
       <button className="mobile-menu-btn" onClick={() => setMenuOpen(true)} aria-label="Mở menu"><Menu size={22} /></button>
       {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar admin-sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
@@ -631,12 +629,12 @@ export default function AdminApp(props: Props) {
             ['overview', 'Tổng quan'],
             ['accounts', 'Tài khoản'],
             ['dishes', 'Ngân hàng món ăn'],
-            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => { setTab(key); setMenuOpen(false); }}>
+            ['photos', 'Ảnh món ăn'],
             ['research', 'Nghiên cứu & xuất dữ liệu'],
             ['medrules', 'Quy tắc thuốc – thực phẩm'],
             ['aisetup', 'Cấu hình AI'],
           ] as [AdminTab, string][]).map(([key, label]) => (
-            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => setTab(key)}>
+            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => { setTab(key); setMenuOpen(false); }}>
               <span>{label}</span>
             </button>
           ))}
