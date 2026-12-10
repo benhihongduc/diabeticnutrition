@@ -43,6 +43,9 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const zxingRef = useRef<{ stop: () => void } | null>(null);
+  const busyRef = useRef(false);
+  const lastRef = useRef('');
 
   const portion = Number(grams) > 0 && Number(grams) <= 2000 ? Number(grams) : 100;
 
@@ -51,8 +54,11 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
 
   const lookup = async (rawCode?: string): Promise<void> => {
     const clean = (rawCode ?? code).replace(/\D/g, '');
+    if (busyRef.current) return;
     if (clean.length < 8) { setError('Mã vạch thường có 8–13 số. Hãy nhập đủ hoặc chụp lại gần hơn.'); return; }
     setCode(clean);
+    lastRef.current = clean;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     setResult(null);
@@ -73,12 +79,14 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
     } catch {
       setError('Không tra được sản phẩm. Hãy thử lại.');
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
 
   const stopCamera = (): void => {
     if (scanRef.current) { clearInterval(scanRef.current); scanRef.current = null; }
+    if (zxingRef.current) { try { zxingRef.current.stop(); } catch { /* ignore */ } zxingRef.current = null; }
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setCamOn(false);
@@ -105,12 +113,28 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
             const raw = codes[0]?.rawValue;
             if (raw) {
               const digits = raw.replace(/\D/g, '');
-              if (digits.length >= 8 && digits !== code.replace(/\D/g, '')) void lookup(digits);
+              if (digits.length >= 8 && digits !== lastRef.current) void lookup(digits);
             }
           }).catch(() => undefined);
         }, 700);
       } else {
-        setCamError('Trình duyệt này chưa hỗ trợ nhận mã tự động. Hãy chụp mã vạch, đọc dãy số bên dưới và nhập vào ô.');
+        // Trình duyệt không có BarcodeDetector (Chrome máy tính, Firefox, một số iPhone): dùng thư viện ZXing.
+        try {
+          const { BrowserMultiFormatReader } = await import('@zxing/browser');
+          const { BarcodeFormat, DecodeHintType } = await import('@zxing/library');
+          const hints = new Map();
+          hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E]);
+          hints.set(DecodeHintType.TRY_HARDER, true);
+          const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 250 });
+          if (videoRef.current) {
+            zxingRef.current = await reader.decodeFromVideoElement(videoRef.current, (res) => {
+              const digits = (res?.getText() ?? '').replace(/\D/g, '');
+              if (digits.length >= 8 && digits !== lastRef.current) void lookup(digits);
+            });
+          }
+        } catch {
+          setCamError('Không nhận mã tự động được. Hãy đọc dãy số dưới mã vạch và nhập vào ô bên dưới.');
+        }
       }
     } catch {
       setCamError('Không mở được camera. Hãy kiểm tra quyền truy cập hoặc nhập mã thủ công bên dưới.');
