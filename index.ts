@@ -13,18 +13,48 @@ Trả về DUY NHẤT một JSON (không chữ ngoài JSON) theo mẫu:
 - "sawHand" là false nếu bạn không thấy bàn tay trong ảnh.
 - Đây chỉ là ƯỚC ĐOÁN, không khẳng định chính xác.`;
 
+// Gọi AI: khóa bắt đầu bằng sk-ant- là Anthropic (trả phí), còn lại là Google Gemini (có gói miễn phí).
+function callAI(key: string, model: string, mime: string, data: string, prompt: string): Promise<Response> {
+  const signal = AbortSignal.timeout(45000);
+  if (key.startsWith('sk-ant-')) {
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: mime, data } },
+          { type: 'text', text: prompt },
+        ] }],
+      }),
+    });
+  }
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    signal,
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: mime, data } }, { text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json' },
+    }),
+  });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 200, headers: corsHeaders });
   }
   try {
     const { image, palmCm } = await req.json();
-    if (typeof image !== 'string' || !image.startsWith('data:image/jpeg;base64,')) {
+    const match = typeof image === 'string' ? /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(image) : null;
+    if (!match) {
       return new Response(JSON.stringify({ error: 'Ảnh không hợp lệ' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     // Khóa AI: ưu tiên secret môi trường, dự phòng vào khóa Admin lưu trong bảng ai_settings.
-    let key = Deno.env.get('ANTHROPIC_API_KEY') ?? null;
-    let model = Deno.env.get('AI_MODEL') || 'claude-sonnet-4-5';
+    let key = Deno.env.get('ANTHROPIC_API_KEY') || Deno.env.get('GEMINI_API_KEY') || null;
+    let model = Deno.env.get('AI_MODEL') || '';
     if (!key) {
       const svc = createClient(
         Deno.env.get('SUPABASE_URL') ?? '',
@@ -38,28 +68,18 @@ Deno.serve(async (req: Request) => {
     if (!key) {
       return new Response(JSON.stringify({ error: 'Chưa cấu hình AI' }), { status: 501, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
+    // Mô hình mặc định theo nhà cung cấp; bỏ qua tên mô hình của nhà cung cấp khác còn lưu lại.
+    const isClaude = key.startsWith('sk-ant-');
+    if (!model || model.startsWith('claude') !== isClaude) model = isClaude ? 'claude-sonnet-4-5' : 'gemini-3.8-flash';
     const pc = Number(palmCm);
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      signal: AbortSignal.timeout(45000),
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model,
-        max_tokens: 1500,
-        messages: [{
-          role: 'user',
-          content: [
-            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image.split(',')[1] } },
-            { type: 'text', text: PROMPT(Number.isFinite(pc) && pc >= 4 && pc <= 14 ? pc : null) },
-          ],
-        }],
-      }),
-    });
+    const r = await callAI(key, model, match[1], match[2], PROMPT(Number.isFinite(pc) && pc >= 4 && pc <= 14 ? pc : null));
     if (!r.ok) {
+      console.error('AI error', r.status, (await r.text()).slice(0, 500));
       return new Response(JSON.stringify({ error: 'Dịch vụ nhận diện đang lỗi' }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const body = await r.json();
-    const text = (body.content || []).map((c: { text?: string }) => c.text || '').join('');
+    const parts: { text?: string; thought?: boolean }[] = (isClaude ? body.content : body.candidates?.[0]?.content?.parts) || [];
+    const text = parts.filter((c) => !c.thought).map((c) => c.text || '').join('');
     const start = text.indexOf('{');
     const end = text.lastIndexOf('}');
     if (start < 0 || end < 0) {
