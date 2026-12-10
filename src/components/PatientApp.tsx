@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Activity, BarChart3, BookOpen, Camera, ClipboardList, Droplets, History, Leaf, LogOut, Pill, Salad, ScanBarcode, User, Utensils,
+  Activity, BarChart3, BookOpen, Camera, ClipboardList, Droplets, History, Leaf, LogOut, Menu, Pill, Salad, ScanBarcode, User, Utensils,
 } from 'lucide-react';
 import type { Profile, Dish, Reminder, PlanEntry, DiaryEntry, ScanResult } from '../lib/types';
 import { calcBmi, fetchMedicationRules, screenMedications } from '../lib/data';
