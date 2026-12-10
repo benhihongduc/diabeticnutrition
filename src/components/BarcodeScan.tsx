@@ -81,6 +81,7 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
   const [error, setError] = useState<string | null>(null);
   const [savedOk, setSavedOk] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [savedHit, setSavedHit] = useState<Saved | null>(null);
   const [man, setMan] = useState({ name: '', serving: '', kcal: '', carbs: '', sugar: '', protein: '', fat: '' });
   const [camOn, setCamOn] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
@@ -108,7 +109,15 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
     setResult(null);
     setSavedOk(false);
     setNotFound(false);
+    setSavedHit(null);
     try {
+      // 1) Ưu tiên sản phẩm bạn đã lưu trước đó (kể cả tự nhập tay).
+      const { data: mine } = await supabase
+        .from('packaged_products')
+        .select('barcode,name,serving_label,calories,carbs,protein,fat,sugar,source')
+        .eq('barcode', clean)
+        .maybeSingle();
+      if (mine) { setSavedHit(mine as Saved); stopCamera(); return; }
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) { setError('Phiên đăng nhập hết hạn. Hãy đăng nhập lại.'); return; }
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/lookup-barcode`, {
@@ -255,6 +264,22 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
       )}
       {savedOk && !result?.found && <p className="ok-note"><Check size={16} /> Đã lưu sản phẩm vào danh sách của bạn.</p>}
 
+      {savedHit && (
+        <section className="card-soft">
+          <h3><Barcode size={17} /> {savedHit.name}</h3>
+          <p className="ok-note"><Check size={16} /> Sản phẩm này bạn đã lưu trước đó.</p>
+          {savedHit.serving_label && <p className="empty-note">{savedHit.serving_label}</p>}
+          <div className="modal-summary">
+            <span><strong>{num(savedHit.calories)}</strong> kcal</span>
+            <span>Carb <strong>{num(savedHit.carbs)} g</strong></span>
+            <span>Đường <strong>{num(savedHit.sugar)} g</strong></span>
+            <span>Đạm <strong>{num(savedHit.protein)} g</strong></span>
+            <span>Béo <strong>{num(savedHit.fat)} g</strong></span>
+          </div>
+          <p className="scan-disclaimer"><Info size={14} /> Đây là số liệu bạn đã lưu lần trước, tính theo lượng bạn nhập lúc lưu. Chỉ mang tính tham khảo, không thay nhãn thật trên bao bì.</p>
+        </section>
+      )}
+
       {result?.found && (
         <section className="card-soft">
           <h3><Barcode size={17} /> {result.name}</h3>
@@ -314,7 +339,7 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
     const row: Saved = {
       barcode,
       name: name.slice(0, 120),
-      serving_label: man.serving.trim() ? man.serving.trim().slice(0, 60) : null,
+      serving_label: `${man.serving.trim().slice(0, 30)}${man.serving.trim() ? ' · ' : ''}tính cho ${portion} g/ml`,
       calories: cal == null ? null : Math.round(cal),
       carbs: sc(man.carbs),
       protein: sc(man.protein),
