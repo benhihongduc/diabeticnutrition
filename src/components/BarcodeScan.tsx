@@ -31,6 +31,36 @@ type BarcodeDetectorLike = {
   detect: (source: HTMLVideoElement) => Promise<{ rawValue?: string }[]>;
 };
 
+// Tra thẳng Open Food Facts từ trình duyệt khi hàm máy chủ báo lỗi (OFF trả HTTP 404 nếu chưa có sản phẩm).
+async function directLookup(barcode: string): Promise<BarcodeLookup> {
+  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_vi,serving_size,nutriments`;
+  const r = await fetch(url);
+  if (r.status === 404) return { found: false, barcode };
+  if (!r.ok) throw new Error('off_error');
+  const data = await r.json();
+  if (data.status === 0 || !data.product) return { found: false, barcode };
+  const p = data.product;
+  const n = p.nutriments ?? {};
+  const per100 = (k: string): number | null => {
+    const v = n[k];
+    if (v === undefined || v === null || v === '') return null;
+    const num = Number(v);
+    return Number.isFinite(num) && num >= 0 ? Math.round(num * 10) / 10 : null;
+  };
+  const kcal = per100('energy-kcal_100g') ?? (n.energy_100g ? Math.round(Number(n.energy_100g) / 4.184) : null);
+  return {
+    found: true,
+    barcode,
+    name: p.product_name_vi || p.product_name || 'Sản phẩm chưa có tên',
+    servingLabel: typeof p.serving_size === 'string' && p.serving_size.trim() ? p.serving_size.trim().slice(0, 60) : null,
+    caloriesPer100g: kcal,
+    carbsPer100g: per100('carbohydrates_100g'),
+    proteinPer100g: per100('proteins_100g'),
+    fatPer100g: per100('fat_100g'),
+    sugarPer100g: per100('sugars_100g'),
+  };
+}
+
 export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }) {
   const [code, setCode] = useState('');
   const [grams, setGrams] = useState('');
@@ -71,9 +101,14 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
         headers: { Authorization: `Bearer ${sessionData.session.access_token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ barcode: clean }),
       });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) { setError(body?.error ?? 'Không tra được sản phẩm. Hãy thử lại.'); return; }
-      if (!body?.found) { setError('Chưa tìm thấy sản phẩm này trong kho dữ liệu mở. Bạn có thể nhập tay bên dưới.'); return; }
+      let body: BarcodeLookup | null = await response.json().catch(() => null);
+      if (!response.ok && response.status !== 401 && response.status !== 400) {
+        try { body = await directLookup(clean); } catch { body = null; }
+        if (!body) { setError('Dịch vụ tra cứu đang bận. Hãy thử lại sau ít phút.'); return; }
+      } else if (!response.ok) {
+        setError(body?.error ?? 'Không tra được sản phẩm. Hãy thử lại.'); return;
+      }
+      if (!body?.found) { setError('Chưa tìm thấy sản phẩm này trong kho dữ liệu mở Open Food Facts. Bạn có thể thử sản phẩm khác.'); return; }
       setResult(body as BarcodeLookup);
       stopCamera();
     } catch {
