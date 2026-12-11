@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Activity, BarChart3, BookOpen, Camera, ClipboardList, Droplets, History, Leaf, LogOut, Menu, Pill, Salad, ScanBarcode, User, Utensils,
+  Activity, BarChart3, BookOpen, Camera, ClipboardList, Droplets, History, Leaf, LogOut, Menu, Pill, Salad, ScanBarcode, User, Utensils, X,
 } from 'lucide-react';
 import type { Profile, Dish, Reminder, PlanEntry, DiaryEntry, ScanResult } from '../lib/types';
 import { calcBmi, fetchMedicationRules, screenMedications } from '../lib/data';
@@ -40,6 +40,7 @@ type Props = {
   onAddToPlan: (dish: Dish, mealType: PlanEntry['meal_type']) => Promise<void>;
   onToggleMeal: (entry: PlanEntry) => Promise<void>;
   onSaveDish: (draft: Partial<Dish> & { name: string; category: string }) => Promise<void>;
+  onDeleteDish: (id: string) => Promise<void>;
   onDuplicate: (dish: Dish) => Promise<void>;
   onAddReminder: (r: { title: string; reminder_type: Reminder['reminder_type']; time_of_day: string }) => Promise<void>;
   onToggleReminder: (r: Reminder) => Promise<void>;
@@ -52,7 +53,7 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 
 export default function PatientApp(props: Props) {
   const [tab, setTab] = useState<Tab>('overview');
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const [surveyScores, setSurveyScores] = useState<{ dics: number | null; sdsca: number | null } | null>(null);
   const date = today();
 
@@ -68,15 +69,14 @@ export default function PatientApp(props: Props) {
 
   return (
     <div className="app-shell">
-      <button className="mobile-menu-btn" onClick={() => setMenuOpen(true)} aria-label="Mở menu"><Menu size={22} /></button>
-      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+      <aside className={`sidebar ${navOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-block">
           <div className="brand-mark"><Leaf size={22} strokeWidth={2.5} /></div>
           <div>
             <p className="brand-name">Bữa Lành</p>
             <p className="brand-subtitle">Dinh dưỡng cá thể hóa</p>
           </div>
+          <button className="icon-plain mobile-only sidebar-close" onClick={() => setNavOpen(false)} aria-label="Đóng menu"><X size={18} /></button>
         </div>
         <nav className="main-nav">
           {([
@@ -90,7 +90,7 @@ export default function PatientApp(props: Props) {
             ['survey', 'Bảng hỏi', <ClipboardList size={19} key="i" />],
             ['profile', 'Cá nhân', <User size={19} key="i" />],
           ] as [Tab, string, React.ReactNode][]).map(([key, label, icon]) => (
-            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => { setTab(key); setMenuOpen(false); }}>
+            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => { setTab(key); setNavOpen(false); }}>
               {icon}<span>{label}</span>
             </button>
           ))}
@@ -101,6 +101,15 @@ export default function PatientApp(props: Props) {
       </aside>
 
       <main className="main-content">
+        <button
+          className="menu-trigger mobile-only"
+          onClick={() => setNavOpen(true)}
+          aria-label={navOpen ? 'Đóng menu' : 'Mở menu'}
+          aria-expanded={navOpen}
+        >
+          {navOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        {navOpen && <button className="sidebar-backdrop mobile-only" onClick={() => setNavOpen(false)} aria-label="Đóng menu" />}
         <div className="page-wrap">
           {tab === 'overview' && (
             <div className="page-stack">
@@ -195,7 +204,7 @@ export default function PatientApp(props: Props) {
 
           {tab === 'scan' && <ScanMeal palmCm={props.profile?.palm_cm ?? null} onSaveDiary={props.onSaveScanDiary} />}
 
-          {tab === 'scanhistory' && <ScanHistory diary={props.diary} />}
+          {tab === 'scanhistory' && <ScanHistory diary={props.diary} canEdit={props.profile?.study_group !== 'control'} />}
 
           {tab === 'barcode' && <BarcodeScan onSaved={() => { /* đã lưu trong hàm con */ }} />}
 
@@ -203,9 +212,11 @@ export default function PatientApp(props: Props) {
             <DishBank
               dishes={props.dishes}
               plan={props.plan}
+              profile={props.profile}
               canEdit={props.profile?.study_group === 'intervention'}
               onAddToPlan={props.onAddToPlan}
               onSaveDish={props.onSaveDish}
+              onDeleteDish={props.onDeleteDish}
               onDuplicate={props.onDuplicate}
             />
           )}
@@ -229,6 +240,8 @@ export default function PatientApp(props: Props) {
                       {d.ai_saw_hand != null && ` · AI ${d.ai_saw_hand ? 'thấy' : 'không thấy'} bàn tay`}
                       {d.palm_cm != null && ` · số đo ${d.palm_cm} cm`}
                     </p>
+                    {d.notes && <p className="scan-history-note">{d.notes}</p>}
+                    {d.symptom_note && <p className="scan-history-note note-severe">Triệu chứng: {d.symptom_note}</p>}
                   </li>
                 ))}
               </ul>
