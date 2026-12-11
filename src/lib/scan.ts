@@ -66,7 +66,14 @@ export async function requestScan(imageDataUrl: string, palmCm: number | null): 
     body: JSON.stringify({ image: imageDataUrl, palmCm }),
   });
   if (response.status === 501) throw new Error('scan-not-configured');
-  if (!response.ok) throw new Error(`scan failed (${response.status})`);
+  if (!response.ok) {
+    const errBody = await response.json().catch(() => null);
+    // Máy chủ trả kèm upstreamStatus/upstreamError khi AI lỗi — hiển thị để chẩn đoán.
+    if (errBody?.upstreamError) {
+      throw new Error(`Lỗi dịch vụ AI (mã HTTP ${errBody.upstreamStatus ?? response.status}): ${errBody.upstreamError}`);
+    }
+    throw new Error(`${errBody?.error ?? 'Không quét được ảnh'} (mã HTTP ${response.status})`);
+  }
   const body = await response.json();
   if (typeof body?.totalKcal !== 'number' || !Array.isArray(body?.items)) {
     throw new Error('unexpected scan response');
