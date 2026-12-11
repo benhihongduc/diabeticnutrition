@@ -43,12 +43,11 @@ export default function ScanMeal({ palmCm, onSaveDiary }: Props) {
         if (err instanceof Error && err.message === 'scan-not-configured') {
           r = simulateScan('bua-an.jpeg', palmCm, true);
         } else {
-          throw err;
+          setError(err instanceof Error && err.message ? err.message : 'Không quét được ảnh. Hãy thử lại.');
+          return;
         }
       }
       setResult(r);
-    } catch {
-      setError('Không quét được ảnh. Hãy thử lại.');
     } finally {
       setBusy(false);
     }
