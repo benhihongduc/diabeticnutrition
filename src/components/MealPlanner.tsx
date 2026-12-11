@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bell, CalendarDays, CheckCircle2, RefreshCw, Repeat, Send, Utensils, X, MessageSquare, BarChart3 } from 'lucide-react';
 import type { Dish, PlanEntry, DiaryEntry, Profile } from '../lib/types';
-import { MEAL_LABEL, CATEGORY_LABEL } from '../lib/types';
+import { MEAL_LABEL, CATEGORY_LABEL, glycemicImpact } from '../lib/types';
 import { calcTarget, proposePlan, MEAL_CATEGORIES } from '../lib/mealplanner';
 import { supabase } from '../lib/supabaseClient';
 
@@ -343,6 +343,14 @@ export default function MealPlanner({ profile, dishes, plan, diary, onAddToPlan 
                     <div className="reminder-copy">
                       <strong>{e.dish.name}</strong>
                       <p>{CATEGORY_LABEL[e.dish.category] ?? e.dish.category}{e.dish.calories != null ? ` · ${e.dish.calories} kcal` : ''}</p>
+                      {(() => {
+                        const impact = glycemicImpact(e.dish.gi, e.dish.carbs);
+                        return (
+                          <span className={`pill ${impact.tone === 'high' ? 'pill-high' : impact.tone === 'warn' ? 'pill-warn' : impact.tone === 'ok' ? 'pill-ok' : 'pill-muted'}`}>
+                            {impact.label}
+                          </span>
+                        );
+                      })()}
                     </div>
                     <button className="icon-plain" onClick={() => setSwap({ dayIdx, meal: e.meal_type, current: e.dish })} aria-label="Đổi món khác"><RefreshCw size={15} /></button>
                   </li>
