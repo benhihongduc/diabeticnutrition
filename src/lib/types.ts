@@ -70,6 +70,7 @@ export type DiaryEntry = {
   total_protein: number | null;
   total_fat: number | null;
   total_fiber: number | null;
+  symptom_note: string | null;
 };
 
 export type Reminder = {
@@ -176,4 +177,20 @@ export const giLabel = (gi: number | null): string => {
   if (gi <= 55) return `GI thấp (${gi})`;
   if (gi <= 69) return `GI trung bình (${gi})`;
   return `GI cao (${gi})`;
+};
+
+// Ước lượng mức tăng đường huyết theo món: dùng GI đã duyệt trong ngân hàng món
+// (ngưỡng 55/69 theo bảng GI quốc tế) và tổng carb của phần ăn (>60 g carb/bữa
+// là chỉ báo gián tiếp đang dùng trong nghiên cứu). Chỉ tham khảo, không phải
+// số đo đường huyết.
+export type GlycemicImpact = { label: string; tone: 'ok' | 'warn' | 'high' | 'muted' };
+
+export const glycemicImpact = (gi: number | null, carbs: number | null): GlycemicImpact => {
+  if (gi == null && carbs == null) return { label: 'Chưa đủ dữ liệu', tone: 'muted' };
+  const giHigh = gi != null && gi > 69;
+  const giMid = gi != null && gi > 55 && gi <= 69;
+  const carbHigh = carbs != null && carbs > 60;
+  if (giHigh || carbHigh) return { label: 'Đường huyết tăng nhanh', tone: 'high' };
+  if (giMid) return { label: 'Đường huyết tăng vừa', tone: 'warn' };
+  return { label: 'Đường huyết tăng từ từ', tone: 'ok' };
 };
