@@ -1,21 +1,25 @@
 import { useState } from 'react';
-import { Check, Eye, Pencil, Plus, Search, Star } from 'lucide-react';
-import type { Dish } from '../lib/types';
-import { CATEGORY_LABEL, giLabel, MEAL_LABEL } from '../lib/types';
+import { AlertTriangle, BarChart3, Check, Eye, Pencil, Plus, Search, Star } from 'lucide-react';
+import type { Dish, PlanEntry } from '../lib/types';
+import { CATEGORY_LABEL, giLabel, glycemicImpact, MEAL_LABEL } from '../lib/types';
 import { searchDishes } from '../lib/data';
+import { calcTarget } from '../lib/mealplanner';
+import type { Profile } from '../lib/types';
 
 type Props = {
   dishes: Dish[];
-  plan: { id: string; meal_type: string; dish_name: string; portion: number }[];
+  plan: PlanEntry[];
+  profile: Profile | null;
   onAddToPlan: (dish: Dish, mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack') => Promise<void>;
   canEdit: boolean;
   onSaveDish: (draft: Partial<Dish> & { name: string; category: string }) => Promise<void>;
+  onDeleteDish: (id: string) => Promise<void>;
   onDuplicate: (dish: Dish) => Promise<void>;
 };
 
-const emptyDraft = { name: '', category: 'mon-gia-dinh', calories: '', carbs: '', protein: '', fat: '', fiber: '', gi: '', source: '', description: '' };
+const emptyDraft = { name: '', category: 'mon-gia-dinh', meal_types: [] as string[], calories: '', carbs: '', protein: '', fat: '', fiber: '', gi: '', source: '', description: '' };
 
-export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDish, onDuplicate }: Props) {
+export default function DishBank({ dishes, plan, profile, onAddToPlan, canEdit, onSaveDish, onDeleteDish, onDuplicate }: Props) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [detail, setDetail] = useState<Dish | null>(null);
@@ -31,6 +35,7 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
       id: dish.id,
       name: dish.name,
       category: dish.category,
+      meal_types: [...(dish.meal_types ?? [])],
       description: dish.description ?? '',
       calories: dish.calories?.toString() ?? '',
       carbs: dish.carbs?.toString() ?? '',
@@ -49,6 +54,7 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
       ...(editing.id ? { id: editing.id } : {}),
       name: editing.name.trim(),
       category: editing.category,
+      meal_types: editing.meal_types,
       description: editing.description || null,
       calories: num(editing.calories),
       carbs: num(editing.carbs),
@@ -61,6 +67,12 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
     setEditing(null);
   };
 
+  const deleteDish = async (dish: Dish): Promise<void> => {
+    const ok = window.confirm(`Xóa món "${dish.name}" khỏi danh sách đã lưu? Thao tác không thể hoàn tác.`);
+    if (!ok) return;
+    await onDeleteDish(dish.id);
+  };
+
   const previewTotal = editing ? {
     kcal: Number(editing.calories) || 0,
     carbs: Number(editing.carbs) || 0,
@@ -68,6 +80,33 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
     fat: Number(editing.fat) || 0,
     fiber: Number(editing.fiber) || 0,
   } : null;
+
+  const planTotals = plan.reduce((a, p) => ({
+    kcal: a.kcal + (p.calories ?? 0) * p.portion,
+    carbs: a.carbs + (p.carbs ?? 0) * p.portion,
+    protein: a.protein + (p.protein ?? 0) * p.portion,
+    fat: a.fat + (p.fat ?? 0) * p.portion,
+    fiber: a.fiber + (p.fiber ?? 0) * p.portion,
+  }), { kcal: 0, carbs: 0, protein: 0, fat: 0, fiber: 0 });
+  const macroMax = Math.max(1, planTotals.carbs, planTotals.protein, planTotals.fat);
+  const macroBars = [
+    { label: 'Carb', grams: planTotals.carbs, color: 'macro-carbs' },
+    { label: 'Đạm', grams: planTotals.protein, color: 'macro-protein' },
+    { label: 'Béo', grams: planTotals.fat, color: 'macro-fat' },
+  ];
+  const target = calcTarget(profile);
+  const pct = (actual: number, goal: number | undefined): number | null =>
+    goal && goal > 0 ? Math.min(120, Math.round((actual / goal) * 100)) : null;
+  const progressRows = [
+    { label: 'Năng lượng', unit: 'kcal', actual: Math.round(planTotals.kcal), goal: target?.kcal, round: false },
+    { label: 'Carb', unit: 'g', actual: Math.round(planTotals.carbs), goal: target?.carbs, round: true },
+    { label: 'Đạm', unit: 'g', actual: Math.round(planTotals.protein), goal: target?.protein, round: true },
+    { label: 'Béo', unit: 'g', actual: Math.round(planTotals.fat), goal: target?.fat, round: true },
+    { label: 'Xơ', unit: 'g', actual: Math.round(planTotals.fiber), goal: target?.fiber, round: true },
+  ];
+  const overRows = progressRows
+    .filter((r) => r.goal != null && r.goal > 0 && r.actual > r.goal)
+    .map((r) => `${r.label.toLowerCase()} ${r.actual}${r.unit} (mục tiêu ${r.goal}${r.unit})`);
 
   return (
     <div className="page-stack">
@@ -88,6 +127,79 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
         {canEdit && <button className="primary-button" onClick={() => startEdit(null)}><Plus size={17} /> Thêm món</button>}
       </section>
 
+      <section className="card-soft">
+        <h3><BarChart3 size={17} /> Dinh dưỡng thực đơn hôm nay</h3>
+        {plan.length === 0 && (
+          <p className="empty-note">Chưa chọn món nào cho hôm nay. Bấm "Xem chi tiết" ở một món bên dưới rồi chọn bữa để thêm vào thực đơn — biểu đồ sẽ hiện ở đây.</p>
+        )}
+        {plan.length > 0 && (
+          <>
+            <div className="modal-summary">
+              <span><strong>{Math.round(planTotals.kcal)}</strong> kcal</span>
+              <span>Carb <strong>{Math.round(planTotals.carbs)} g</strong></span>
+              <span>Đạm <strong>{Math.round(planTotals.protein)} g</strong></span>
+              <span>Béo <strong>{Math.round(planTotals.fat)} g</strong></span>
+              <span>Xơ <strong>{Math.round(planTotals.fiber)} g</strong></span>
+            </div>
+            <div className="macro-chart" role="img" aria-label="Biểu đồ tổng carb, đạm, béo của thực đơn hôm nay">
+              {macroBars.map((m) => (
+                <div key={m.label} className="macro-col">
+                  <div className="macro-barwrap">
+                    <span className={`macro-bar ${m.color}`} style={{ height: `${Math.max(3, (m.grams / macroMax) * 100)}%` }}
+                      title={`${m.label}: ${Math.round(m.grams)} g`} />
+                  </div>
+                  <strong>{m.grams > 0 ? `${Math.round(m.grams)} g` : '—'}</strong>
+                  <small>{m.label}</small>
+                </div>
+              ))}
+            </div>
+            <div className="macro-progress">
+              {progressRows.map((r) => {
+                const p = pct(r.actual, r.goal);
+                const over = p != null && p > 100;
+                return (
+                  <div key={r.label} className={`macro-progress-row ${over ? 'row-over' : ''}`}>
+                    <span className="macro-progress-label">{r.label}{over && <AlertTriangle size={13} className="over-icon" />}</span>
+                    <div className="macro-progress-track">
+                      <span className={`macro-progress-fill ${over ? 'over' : ''}`}
+                        style={{ width: `${p ?? 0}%` }} />
+                    </div>
+                    <span className="macro-progress-value">
+                      {r.actual}{r.unit}{r.goal != null ? ` / ${r.goal}${r.unit}` : ''}
+                    </span>
+                    <span className={`macro-progress-pct ${over ? 'pct-over' : ''}`}>{p != null ? `${p}%` : '—'}</span>
+                  </div>
+                );
+              })}
+            </div>
+            {(() => {
+              const dishesById = new Map(dishes.map((d) => [d.id, d]));
+              const items = plan
+                .map((p) => {
+                  const d = p.dish_id ? dishesById.get(p.dish_id) : undefined;
+                  return d ? { name: d.name, gi: d.gi, carbs: (p.carbs ?? d.carbs) } : null;
+                })
+                .filter((x): x is { name: string; gi: number | null; carbs: number | null } => x != null);
+              const fast = items.filter((x) => glycemicImpact(x.gi, x.carbs).tone === 'high');
+              if (items.length === 0) return null;
+              return (
+                <p className={fast.length > 0 ? 'warn-note' : 'ok-note'}>
+                  <AlertTriangle size={15} />
+                  {fast.length > 0
+                    ? <>Món có thể làm đường huyết tăng nhanh trong thực đơn hôm nay: <strong>{fast.map((x) => x.name).join(' · ')}</strong>. Cân nhắc ăn kèm rau/xơ hoặc giảm khẩu phần các món này — chỉ là gợi ý tham khảo, không phải số đo đường huyết.</>
+                    : 'Các món trong thực đơn hôm nay đa phần giúp đường huyết tăng từ từ hoặc vừa — chỉ là ước lượng theo GI và carb, không phải số đo đường huyết.'}
+                </p>
+              );
+            })()}
+            {overRows.length > 0 && (
+              <p className="warn-note"><AlertTriangle size={15} /> Đã vượt mục tiêu ngày: <strong>{overRows.join(' · ')}</strong>. Cân nhắc đổi món nhẹ hơn cho bữa còn lại hoặc giảm khẩu phần — chỉ là gợi ý, không thay hướng dẫn của bác sĩ/dinh dưỡng viên.</p>
+            )}
+            <p className="empty-note">Mục tiêu khuyến nghị tính từ hồ sơ của bạn (tuổi, chiều cao, cân nặng, mức vận động) — công thức tham khảo <strong>chưa được chuyên gia thẩm định</strong>. Thanh vượt 100% là đã vượt mục tiêu. Thiếu dữ liệu hồ sơ thì không hiện mục tiêu (—).</p>
+            <p className="empty-note">Tính từ các món đã chọn vào thực đơn hôm nay ({plan.length} món), nhân khẩu phần. Thiếu dữ liệu dinh dưỡng của món thì phần đó không được cộng — không bịa số. Số liệu tham khảo, không phải chỉ định lâm sàng.</p>
+          </>
+        )}
+      </section>
+
       <div className="dish-grid">
         {filtered.map((dish: Dish) => (
           <article className="dish-card card-soft" key={dish.id}>
@@ -102,12 +214,26 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
               <span>{dish.carbs != null ? `${dish.carbs} g carb` : 'carb: chưa có'}</span>
               <span>{giLabel(dish.gi)}</span>
             </div>
+            {(() => {
+              const gi = dish.gi;
+              const impact = glycemicImpact(dish.gi, dish.carbs);
+              return (
+                <span className={`pill ${impact.tone === 'high' ? 'pill-high' : impact.tone === 'warn' ? 'pill-warn' : impact.tone === 'ok' ? 'pill-ok' : 'pill-muted'}`}>
+                  {impact.label}{gi != null ? ` · GI ${gi}` : ''}
+                </span>
+              );
+            })()}
             <div className="dish-actions">
               <button onClick={() => setDetail(dish)}><Eye size={15} /> Xem chi tiết</button>
               {canEdit && (
                 <>
-                  <button onClick={() => startEdit(dish)}><Pencil size={15} /> Sửa</button>
-                  <button onClick={() => onDuplicate(dish)}>Nhân bản</button>
+                  {!dish.approved && (
+                    <>
+                      <button onClick={() => startEdit(dish)}><Pencil size={15} /> Sửa</button>
+                      <button onClick={() => void deleteDish(dish)}>Xóa</button>
+                    </>
+                  )}
+                  <button onClick={() => void onDuplicate(dish)}>Nhân bản</button>
                 </>
               )}
             </div>
@@ -131,6 +257,17 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
                 <span>{detail.fiber != null ? `${detail.fiber} g xơ` : 'xơ: chưa có'}</span>
               </div>
               <p className="modal-intro">{giLabel(detail.gi)}{detail.gi_source ? ` · nguồn: ${detail.gi_source}` : ''}</p>
+              {(() => {
+                const impact = glycemicImpact(detail.gi, detail.carbs);
+                return (
+                  <p className="modal-intro">
+                    <span className={`pill ${impact.tone === 'high' ? 'pill-high' : impact.tone === 'warn' ? 'pill-warn' : impact.tone === 'ok' ? 'pill-ok' : 'pill-muted'}`}>
+                      {impact.label}
+                    </span>
+                    {' '}— ước lượng theo GI và lượng carb của món, cho biết mức tăng đường huyết có thể nhanh hay chậm. Chỉ tham khảo, không phải số đo đường huyết.
+                  </p>
+                );
+              })()}
               {detail.source && <p className="modal-intro">Nguồn số liệu: {detail.source}</p>}
               <h3>Thêm vào hôm nay</h3>
               <div className="add-row">
@@ -169,18 +306,37 @@ export default function DishBank({ dishes, plan, onAddToPlan, canEdit, onSaveDis
               </div>
               <label className="field"><span>Nguồn số liệu (bắt buộc ghi nếu nhập mới)</span>
                 <input value={editing.source} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditing({ ...editing, source: e.target.value })} placeholder="VD: Bảng thành phần thực phẩm VN 2017" /></label>
-              <label className="field"><span>Mô tả</span>
+              <label className="field"><span>Bữa ăn phù hợp</span>
+                <div className="check-row-group">
+                  {(Object.keys(MEAL_LABEL) as ('breakfast' | 'lunch' | 'dinner' | 'snack')[]).map((mt) => (
+                    <label className="check-row" key={mt}>
+                      <input type="checkbox" checked={editing.meal_types.includes(mt)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditing({
+                          ...editing,
+                          meal_types: e.target.checked
+                            ? [...editing.meal_types, mt]
+                            : editing.meal_types.filter((m) => m !== mt),
+                        })} />
+                      <span>{MEAL_LABEL[mt]}</span>
+                    </label>
+                  ))}
+                </div>
+              </label>
+              <label className="field"><span>Mô tả / ghi chú</span>
                 <input value={editing.description} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditing({ ...editing, description: e.target.value })} /></label>
-              <p className="modal-intro">Món mới ở trạng thái nháp — chuyên gia duyệt rồi mới hiện cho người bệnh.</p>
+              <p className="modal-intro">{editing.id ? 'Lưu thay đổi sẽ cập nhật đúng món này, không tạo món mới.' : 'Món mới ở trạng thái nháp — chuyên gia duyệt rồi mới hiện cho người bệnh.'}</p>
               {error && <p className="form-error">{error}</p>}
-              <button className="primary-button" onClick={saveEdit}><Check size={17} /> Lưu</button>
+              <div className="row-actions">
+                <button className="primary-button" onClick={saveEdit}><Check size={17} /> Lưu thay đổi</button>
+                <button className="ghost-button" onClick={() => setEditing(null)}>Hủy</button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {plan.length > 0 && (
-        <p className="empty-note">Đang có {plan.length} món trong thực đơn hôm nay.</p>
+        <p className="empty-note">Đang có {plan.length} món trong thực đơn hôm nay. Xem chi tiết ở tab Tổng quan hoặc Thực đơn.</p>
       )}
     </div>
   );
