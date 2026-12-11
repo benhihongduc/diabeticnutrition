@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { BarChart3, Bot, Database, Download, FileText, Image as ImageIcon, LogOut, Menu, Pill, Send, Trash2, Upload, Check, Copy, ClipboardList, ShieldAlert, UserPlus, TrendingUp } from 'lucide-react';
+import { BarChart3, Bot, Database, Download, FileText, Image as ImageIcon, LogOut, Menu, Pill, Send, Trash2, Upload, Check, Copy, ClipboardList, ShieldAlert, UserPlus, TrendingUp, X } from 'lucide-react';
 import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
 import type { Dish, DishPhoto, DishVersion, Invite, MedicationRule, Profile } from '../lib/types';
@@ -57,7 +57,7 @@ type TrendRow = {
 
 export default function AdminApp(props: Props) {
   const [tab, setTab] = useState<AdminTab>('overview');
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Dish> & { name: string; category: string } | null>(null);
   const [csvReport, setCsvReport] = useState<string | null>(null);
   const [zipReport, setZipReport] = useState<string | null>(null);
@@ -129,7 +129,7 @@ export default function AdminApp(props: Props) {
       });
       const body = await response.json();
       if (!response.ok || !Array.isArray(body?.codes)) {
-        setZipReport('Không tạo được mã mời. Hãy thử lại.');
+        setZipReport(body?.error ?? 'Không tạo được mã mời. Hãy thử lại.');
         return;
       }
       setNewCodes(body.codes as string[]);
@@ -521,7 +521,11 @@ export default function AdminApp(props: Props) {
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.temp) { setPwResult(body?.error ?? 'Không cấp được mật khẩu tạm.'); return; }
       await supabase.from('password_reset_requests').update({ handled_at: new Date().toISOString() }).eq('id', id);
-      setPwResult(`Mật khẩu tạm cho ${email}: ${body.temp} — gửi người dùng qua email/SMS và yêu cầu đổi ngay khi đăng nhập.`);
+      setPwResult(
+        body.emailed
+          ? `Đã gửi email mật khẩu tạm cho ${email}. (Dự phòng nếu người dùng không nhận được: ${body.temp} — chỉ hiện lần này.)`
+          : `Mật khẩu tạm cho ${email}: ${body.temp} — gửi người dùng qua email/SMS và yêu cầu đổi ngay khi đăng nhập. (Để tự động gửi email, thêm khóa RESEND_API_KEY theo tài liệu bàn giao.)`,
+      );
       loadPwRequests();
     } finally { /* noop */ }
   };
@@ -578,7 +582,7 @@ export default function AdminApp(props: Props) {
 
   const fetchHandover = async (): Promise<string | null> => {
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}docs/BAN-GIAO-IT.md`);
+      const res = await fetch('/docs/BAN-GIAO-IT.md');
       if (!res.ok) return null;
       return await res.text();
     } catch {
@@ -599,7 +603,7 @@ export default function AdminApp(props: Props) {
       link.click();
       URL.revokeObjectURL(url);
     } else {
-      window.open(`${import.meta.env.BASE_URL}docs/BAN-GIAO-IT.md`, '_blank');
+      window.open('/docs/BAN-GIAO-IT.md', '_blank');
     }
     setHandoverBusy(false);
   };
@@ -614,15 +618,14 @@ export default function AdminApp(props: Props) {
 
   return (
     <div className="app-shell admin-shell">
-      <button className="mobile-menu-btn" onClick={() => setMenuOpen(true)} aria-label="Mở menu"><Menu size={22} /></button>
-      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
-      <aside className={`sidebar admin-sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+      <aside className={`sidebar admin-sidebar ${navOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-block">
           <div className="brand-mark admin-mark"><Database size={22} strokeWidth={2.5} /></div>
           <div>
             <p className="brand-name">Bữa Lành Admin</p>
             <p className="brand-subtitle">Quản lý dữ liệu nghiên cứu</p>
           </div>
+          <button className="icon-plain mobile-only sidebar-close" onClick={() => setNavOpen(false)} aria-label="Đóng menu"><X size={18} /></button>
         </div>
         <nav className="main-nav">
           {([
@@ -634,7 +637,7 @@ export default function AdminApp(props: Props) {
             ['medrules', 'Quy tắc thuốc – thực phẩm'],
             ['aisetup', 'Cấu hình AI'],
           ] as [AdminTab, string][]).map(([key, label]) => (
-            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => { setTab(key); setMenuOpen(false); }}>
+            <button key={key} className={`nav-item ${tab === key ? 'nav-item-active' : ''}`} onClick={() => { setTab(key); setNavOpen(false); }}>
               <span>{label}</span>
             </button>
           ))}
@@ -645,6 +648,15 @@ export default function AdminApp(props: Props) {
       </aside>
 
       <main className="main-content">
+        <button
+          className="menu-trigger mobile-only"
+          onClick={() => setNavOpen(true)}
+          aria-label={navOpen ? 'Đóng menu' : 'Mở menu'}
+          aria-expanded={navOpen}
+        >
+          {navOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        {navOpen && <button className="sidebar-backdrop mobile-only" onClick={() => setNavOpen(false)} aria-label="Đóng menu" />}
         <div className="page-wrap">
           {tab === 'overview' && (
             <div className="page-stack">
@@ -820,6 +832,7 @@ export default function AdminApp(props: Props) {
               </section>
               <section className="card-soft">
                 <h3>Tạo mã mời</h3>
+                <p className="empty-note">Không giới hạn số mã — chỉ tạo khi cần, đã dùng mã thì trả về trống để tái sử dụng. Nhóm được chọn khi tạo mã.</p>
                 <div className="field-grid">
                   <label className="field"><span>Số lượng</span>
                     <input type="number" min="1" max="200" value={inviteCount}
@@ -1039,6 +1052,23 @@ export default function AdminApp(props: Props) {
               <section className="card-soft">
                 <h3><ShieldAlert size={17} /> Yêu cầu cấp lại mật khẩu</h3>
                 <p className="empty-note">Người dùng bấm "Quên mật khẩu?" ở màn hình đăng nhập sẽ hiện ở đây. Bấm cấp mật khẩu tạm, rồi gửi mật khẩu đó cho họ qua email hoặc SMS. Người dùng sẽ bị bắt đổi mật khẩu mới ngay lần đăng nhập đầu.</p>
+                {accounts.some((a) => a.email) && (
+                  <label className="field"><span>Chọn nhanh email tài khoản đang có (tránh gõ nhầm):</span>
+                    <select
+                      value=""
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                        const acc = accounts.find((a) => a.email === e.target.value);
+                        if (acc?.email) void issueTempPassword(acc.email, `direct-${acc.id}`);
+                      }}
+                    >
+                      <option value="">— Chọn một tài khoản để cấp mật khẩu tạm ngay —</option>
+                      {accounts.filter((a) => a.email != null).map((a) => (
+                        <option key={a.id} value={a.email ?? ''}>
+                          {a.email}{a.display_name ? ` · ${a.display_name}` : ''}{a.role === 'admin' ? ' · Quản trị' : ''}
+                        </option>
+                      ))}
+                    </select></label>
+                )}
                 {pwRequests.length === 0 && <p className="empty-note">Không có yêu cầu nào đang chờ.</p>}
                 {pwRequests.length > 0 && (
                   <ul className="med-rules-list">
@@ -1205,13 +1235,13 @@ export default function AdminApp(props: Props) {
               </section>
               <section className="card-soft">
                 <h3>Đặt khóa API</h3>
-                <p className="empty-note">Khóa lấy từ console.anthropic.com (bắt đầu bằng sk-ant-). Không cần triển khai lại sau khi lưu.</p>
-                <label className="field"><span>Khóa API (ANTHROPIC_API_KEY)</span>
+                <p className="empty-note">Khóa lấy từ console.anthropic.com (bắt đầu bằng sk-ant-) hoặc từ Google AI Studio (khóa Gemini, có gói miễn phí). Hệ thống tự nhận diện nhà cung cấp theo tiền tố khóa. Không cần triển khai lại sau khi lưu.</p>
+                <label className="field"><span>Khóa API (Anthropic hoặc Gemini)</span>
                   <input type="password" value={aiKey} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAiKey(e.target.value)}
                     placeholder="Dán khóa mới vào đây (để trống nếu giữ nguyên khóa cũ)" autoComplete="new-password" /></label>
                 <label className="field"><span>Mô hình (tùy chọn)</span>
                   <input value={aiModel} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAiModel(e.target.value)}
-                    placeholder="Bỏ trống để dùng mặc định (claude-sonnet-4-5)" /></label>
+                    placeholder="Bỏ trống để dùng mặc định theo nhà cung cấp khóa" /></label>
                 <div className="row-actions">
                   <button className="primary-button" onClick={saveAiKey} disabled={aiBusy || aiKey.trim().length < 20}>Lưu khóa</button>
                   {aiStatus?.configured && (
@@ -1219,7 +1249,7 @@ export default function AdminApp(props: Props) {
                   )}
                 </div>
                 {aiResult && <p className="ok-note">{aiResult}</p>}
-                <p className="empty-note">Mọi lần quét của người dùng sẽ tính phí vào tài khoản Anthropic của khóa này. Nếu khóa hết hạn, quét sẽ báo lỗi dịch vụ cho người dùng.</p>
+                <p className="empty-note">Mọi lần quét của người dùng sẽ tính phí vào tài khoản của nhà cung cấp khóa này (Anthropic trả phí theo lượt, Gemini có gói miễn phí). Nếu khóa hết hạn, quét sẽ báo lỗi dịch vụ cho người dùng.</p>
               </section>
             </div>
           )}
