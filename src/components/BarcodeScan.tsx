@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Barcode, Camera, CameraOff, Check, Info, Keyboard, ScanBarcode, Search } from 'lucide-react';
+import { Barcode, Camera, CameraOff, Check, ImagePlus, Info, Keyboard, ScanBarcode, Search } from 'lucide-react';
 import {
-  BrowserMultiFormatReader,
   BarcodeFormat,
+  BinaryBitmap,
   DecodeHintType,
+  HTMLCanvasElementLuminanceSource,
+  HybridBinarizer,
+  MultiFormatReader,
 } from '@zxing/library';
 import { supabase } from '../lib/supabaseClient';
 
@@ -37,31 +40,122 @@ type BarcodeDetectorLike = {
 };
 
 // ZXing dự phòng cho trình duyệt không có BarcodeDetector (iPhone/Safari).
+// Chỉ đọc mã sản phẩm (EAN/UPC) để tránh đọc nhầm hoa văn trên bao bì.
 const ZXING_FORMATS = [
   BarcodeFormat.EAN_13,
   BarcodeFormat.EAN_8,
   BarcodeFormat.UPC_A,
   BarcodeFormat.UPC_E,
-  BarcodeFormat.CODE_128,
 ];
 
-const startZxingScan = (
-  stream: MediaStream,
-  video: HTMLVideoElement,
-  onCode: (raw: string) => void,
-): BrowserMultiFormatReader => {
+type Region = { x: number; y: number; w: number; h: number }; // tỉ lệ 0–1 của khung hình
+const FULL: Region = { x: 0, y: 0, w: 1, h: 1 };
+const CENTER_WIDE: Region = { x: 0.1, y: 0.2, w: 0.8, h: 0.6 };
+const CENTER_TIGHT: Region = { x: 0.2, y: 0.25, w: 0.6, h: 0.5 };
+
+const createReader = (): MultiFormatReader => {
   const hints = new Map<DecodeHintType, unknown>();
   hints.set(DecodeHintType.POSSIBLE_FORMATS, ZXING_FORMATS);
   hints.set(DecodeHintType.TRY_HARDER, true);
-  const reader = new BrowserMultiFormatReader(hints, 500);
-  // decodeFromStream trả Promise — lỗi khởi động (iOS/Safari) cần được bắt ở caller.
-  void reader
-    .decodeFromStream(stream, video, (res) => {
-      const raw = typeof res?.getText === 'function' ? res.getText() : '';
-      if (raw) onCode(raw);
-    })
-    .catch(() => undefined);
+  const reader = new MultiFormatReader();
+  reader.setHints(hints);
   return reader;
+};
+
+// Cắt một vùng của video/ảnh vào canvas (thu nhỏ nếu quá rộng) rồi giải mã.
+const decodeRegion = (
+  reader: MultiFormatReader,
+  canvas: HTMLCanvasElement,
+  source: CanvasImageSource,
+  srcW: number,
+  srcH: number,
+  region: Region,
+  maxW: number,
+): string | null => {
+  const cw = Math.max(1, Math.round(srcW * region.w));
+  const ch = Math.max(1, Math.round(srcH * region.h));
+  const scale = Math.min(1, maxW / cw);
+  canvas.width = Math.max(1, Math.round(cw * scale));
+  canvas.height = Math.max(1, Math.round(ch * scale));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  try {
+    ctx.drawImage(source, Math.round(srcW * region.x), Math.round(srcH * region.y), cw, ch, 0, 0, canvas.width, canvas.height);
+    const bitmap = new BinaryBitmap(new HybridBinarizer(new HTMLCanvasElementLuminanceSource(canvas)));
+    return reader.decodeWithState(bitmap).getText() || null;
+  } catch {
+    return null; // không thấy mã trong vùng này
+  }
+};
+
+// Quét liên tục từ video: luân phiên nhiều vùng cắt, cần đọc trùng 2 lần mới chấp nhận.
+const startZxingScan = (video: HTMLVideoElement, onCode: (raw: string) => void): (() => void) => {
+  const reader = createReader();
+  const canvas = document.createElement('canvas');
+  const regions = [CENTER_WIDE, FULL, CENTER_TIGHT];
+  let seen = new Map<string, number>();
+  let seenSince = Date.now();
+  let tickNo = 0;
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const tick = (): void => {
+    if (stopped) return;
+    if (video.readyState >= 2 && video.videoWidth > 0) {
+      if (Date.now() - seenSince > 4000) { seen = new Map(); seenSince = Date.now(); }
+      const region = regions[tickNo % regions.length];
+      tickNo += 1;
+      const text = decodeRegion(reader, canvas, video, video.videoWidth, video.videoHeight, region, 1280);
+      if (text) {
+        const n = (seen.get(text) ?? 0) + 1;
+        seen.set(text, n);
+        if (n >= 2) { stopped = true; onCode(text); return; }
+      }
+    }
+    timer = setTimeout(tick, 120);
+  };
+  timer = setTimeout(tick, 300);
+  return () => { stopped = true; if (timer) clearTimeout(timer); };
+};
+
+// Đọc mã vạch từ ảnh chụp sẵn (ảnh gốc của iPhone nét hơn nhiều so với khung video).
+const decodeImageFile = async (file: File): Promise<string | null> => {
+  let source: CanvasImageSource;
+  let width: number;
+  let height: number;
+  let release: () => void;
+  try {
+    const bmp = await createImageBitmap(file);
+    source = bmp; width = bmp.width; height = bmp.height; release = () => bmp.close();
+  } catch {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('Không mở được ảnh'));
+      img.src = url;
+    });
+    source = img; width = img.naturalWidth; height = img.naturalHeight; release = () => URL.revokeObjectURL(url);
+  }
+  try {
+    const reader = createReader();
+    const canvas = document.createElement('canvas');
+    const attempts: { region: Region; maxW: number }[] = [
+      { region: FULL, maxW: 1600 },
+      { region: FULL, maxW: 900 },
+      { region: CENTER_WIDE, maxW: 1600 },
+      { region: CENTER_WIDE, maxW: 900 },
+      { region: CENTER_TIGHT, maxW: 1200 },
+    ];
+    for (const a of attempts) {
+      const text = decodeRegion(reader, canvas, source, width, height, a.region, a.maxW);
+      if (text) return text;
+      await new Promise((r) => setTimeout(r, 0)); // nhường luồng cho giao diện
+    }
+    return null;
+  } finally {
+    release();
+  }
 };
 
 export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }) {
@@ -77,7 +171,10 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const zxingRef = useRef<BrowserMultiFormatReader | null>(null);
+  const zxingStopRef = useRef<(() => void) | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const lockRef = useRef(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const codeRef = useRef('');
   codeRef.current = code;
 
@@ -116,12 +213,10 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
 
   const stopCamera = (): void => {
     if (scanRef.current) { clearInterval(scanRef.current); scanRef.current = null; }
-    if (zxingRef.current) {
-      void zxingRef.current.reset();
-      zxingRef.current = null;
-    }
+    if (zxingStopRef.current) { zxingStopRef.current(); zxingStopRef.current = null; }
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
     setCamOn(false);
     setScanHint(null);
   };
@@ -130,15 +225,20 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
     setCamError(null);
     setScanHint(null);
     try {
-      // Camera sau, ưu tiên 1280x720 để khung hình đủ nét cho việc giải mã.
+      lockRef.current = false;
+      // Camera sau, ưu tiên 1920x1080 để vạch nhỏ trên bao bì vẫn đủ nét.
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
         },
       });
       streamRef.current = stream;
+      try {
+        // Lấy nét liên tục nếu thiết bị hỗ trợ (không hỗ trợ thì bỏ qua).
+        await stream.getVideoTracks()[0]?.applyConstraints({ advanced: [{ focusMode: 'continuous' } as unknown as MediaTrackConstraintSet] });
+      } catch { /* bỏ qua */ }
       setCamOn(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -146,13 +246,14 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
         await videoRef.current.play().catch(() => undefined);
       }
       const onDecoded = (raw: string): void => {
+        if (lockRef.current) return;
         const digits = raw.replace(/\D/g, '');
-        if (digits.length >= 8 && digits !== codeRef.current.replace(/\D/g, '')) {
-          // Đã đọc được mã: dừng camera trước rồi tự động tra cứu.
-          setCode(digits);
-          stopCamera();
-          void lookup(digits);
-        }
+        if (digits.length < 8) return;
+        // Đã đọc được mã: khóa, dừng camera rồi tự động tra cứu.
+        lockRef.current = true;
+        setCode(digits);
+        stopCamera();
+        void lookup(digits);
       };
       const Detector = (window as unknown as { BarcodeDetector?: new (opts?: { formats: string[] }) => BarcodeDetectorLike }).BarcodeDetector;
       if (Detector) {
@@ -164,22 +265,40 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
             const raw = codes[0]?.rawValue;
             if (raw) onDecoded(raw);
           }).catch(() => undefined);
-        }, 700);
-      } else if (videoRef.current && streamRef.current) {
-        // Không có BarcodeDetector (iPhone/Safari): chạy ZXing đọc liên tục từ luồng video.
-        try {
-          zxingRef.current = startZxingScan(streamRef.current, videoRef.current, onDecoded);
-          setScanHint('Đưa mã vạch vào khung ngắm — máy sẽ tự đọc số.');
-        } catch {
-          zxingRef.current = null;
-          setCamError('Trình duyệt này chưa hỗ trợ nhận mã tự động. Hãy chụp mã vạch, đọc dãy số bên dưới và nhập vào ô.');
-        }
-      } else {
-        setCamError('Trình duyệt này chưa hỗ trợ nhận mã tự động. Hãy chụp mã vạch, đọc dãy số bên dưới và nhập vào ô.');
+        }, 300);
+      } else if (videoRef.current) {
+        // Không có BarcodeDetector (iPhone/Safari): ZXing đọc vùng giữa khung hình liên tục.
+        zxingStopRef.current = startZxingScan(videoRef.current, onDecoded);
+        setScanHint('Giữ máy cách 15–20 cm, vuốt phẳng bao bì, đưa mã vạch vào giữa khung. Không được thì bấm "Chụp ảnh mã vạch".');
       }
     } catch {
       setCamError('Không mở được camera. Hãy kiểm tra quyền truy cập hoặc nhập mã thủ công bên dưới.');
       setCamOn(false);
+    }
+  };
+
+  const handlePhoto = async (e: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    stopCamera();
+    lockRef.current = true;
+    setCamError(null);
+    setError(null);
+    setPhotoBusy(true);
+    try {
+      const digits = ((await decodeImageFile(file)) ?? '').replace(/\D/g, '');
+      if (digits.length >= 8) {
+        setCode(digits);
+        await lookup(digits);
+      } else {
+        setError('Không đọc được mã vạch từ ảnh. Hãy chụp gần hơn, đủ sáng, giữ máy thẳng, hoặc nhập dãy số bên dưới.');
+      }
+    } catch {
+      setError('Không đọc được ảnh này. Hãy thử chụp lại hoặc nhập dãy số bên dưới.');
+    } finally {
+      setPhotoBusy(false);
+      lockRef.current = false;
     }
   };
 
@@ -205,6 +324,10 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
               <CameraOff size={17} /> Tắt camera
             </button>
           )}
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => void handlePhoto(e)} />
+          <button className="ghost-button" onClick={() => fileRef.current?.click()} disabled={photoBusy}>
+            <ImagePlus size={17} /> {photoBusy ? 'Đang đọc ảnh…' : 'Chụp ảnh mã vạch'}
+          </button>
         </div>
         <div className={`barcode-camera ${camOn ? 'on' : ''}`}>
           <video ref={videoRef} muted playsInline autoPlay />
