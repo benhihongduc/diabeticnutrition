@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Barcode, Camera, CameraOff, Check, Info, Keyboard, Search } from 'lucide-react';
+import { Barcode, Camera, CameraOff, Check, Info, Keyboard, ScanBarcode, Search } from 'lucide-react';
+import {
+  BrowserMultiFormatReader,
+  BarcodeFormat,
+  DecodeHintType,
+} from '@zxing/library';
 import { supabase } from '../lib/supabaseClient';
 
 export type BarcodeLookup = {
@@ -31,6 +36,34 @@ type BarcodeDetectorLike = {
   detect: (source: HTMLVideoElement) => Promise<{ rawValue?: string }[]>;
 };
 
+// ZXing dự phòng cho trình duyệt không có BarcodeDetector (iPhone/Safari).
+const ZXING_FORMATS = [
+  BarcodeFormat.EAN_13,
+  BarcodeFormat.EAN_8,
+  BarcodeFormat.UPC_A,
+  BarcodeFormat.UPC_E,
+  BarcodeFormat.CODE_128,
+];
+
+const startZxingScan = (
+  stream: MediaStream,
+  video: HTMLVideoElement,
+  onCode: (raw: string) => void,
+): BrowserMultiFormatReader => {
+  const hints = new Map<DecodeHintType, unknown>();
+  hints.set(DecodeHintType.POSSIBLE_FORMATS, ZXING_FORMATS);
+  hints.set(DecodeHintType.TRY_HARDER, true);
+  const reader = new BrowserMultiFormatReader(hints, 500);
+  // decodeFromStream trả Promise — lỗi khởi động (iOS/Safari) cần được bắt ở caller.
+  void reader
+    .decodeFromStream(stream, video, (res) => {
+      const raw = typeof res?.getText === 'function' ? res.getText() : '';
+      if (raw) onCode(raw);
+    })
+    .catch(() => undefined);
+  return reader;
+};
+
 export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }) {
   const [code, setCode] = useState('');
   const [grams, setGrams] = useState('');
@@ -40,9 +73,13 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
   const [savedOk, setSavedOk] = useState(false);
   const [camOn, setCamOn] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
+  const [scanHint, setScanHint] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const zxingRef = useRef<BrowserMultiFormatReader | null>(null);
+  const codeRef = useRef('');
+  codeRef.current = code;
 
   const portion = Number(grams) > 0 && Number(grams) <= 2000 ? Number(grams) : 100;
 
@@ -79,36 +116,64 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
 
   const stopCamera = (): void => {
     if (scanRef.current) { clearInterval(scanRef.current); scanRef.current = null; }
+    if (zxingRef.current) {
+      void zxingRef.current.reset();
+      zxingRef.current = null;
+    }
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setCamOn(false);
+    setScanHint(null);
   };
 
   const startCamera = async (): Promise<void> => {
     setCamError(null);
+    setScanHint(null);
     try {
+      // Camera sau, ưu tiên 1280x720 để khung hình đủ nét cho việc giải mã.
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+        video: {
+          facingMode: 'environment',
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
       });
       streamRef.current = stream;
       setCamOn(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        videoRef.current.muted = true;
         await videoRef.current.play().catch(() => undefined);
       }
+      const onDecoded = (raw: string): void => {
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length >= 8 && digits !== codeRef.current.replace(/\D/g, '')) {
+          // Đã đọc được mã: dừng camera trước rồi tự động tra cứu.
+          setCode(digits);
+          stopCamera();
+          void lookup(digits);
+        }
+      };
       const Detector = (window as unknown as { BarcodeDetector?: new (opts?: { formats: string[] }) => BarcodeDetectorLike }).BarcodeDetector;
       if (Detector) {
-        const detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+        setScanHint('Đưa mã vạch vào khung ngắm — máy sẽ tự đọc số.');
+        const detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
         scanRef.current = setInterval(() => {
           if (!videoRef.current) return;
           void detector.detect(videoRef.current).then((codes) => {
             const raw = codes[0]?.rawValue;
-            if (raw) {
-              const digits = raw.replace(/\D/g, '');
-              if (digits.length >= 8 && digits !== code.replace(/\D/g, '')) void lookup(digits);
-            }
+            if (raw) onDecoded(raw);
           }).catch(() => undefined);
         }, 700);
+      } else if (videoRef.current && streamRef.current) {
+        // Không có BarcodeDetector (iPhone/Safari): chạy ZXing đọc liên tục từ luồng video.
+        try {
+          zxingRef.current = startZxingScan(streamRef.current, videoRef.current, onDecoded);
+          setScanHint('Đưa mã vạch vào khung ngắm — máy sẽ tự đọc số.');
+        } catch {
+          zxingRef.current = null;
+          setCamError('Trình duyệt này chưa hỗ trợ nhận mã tự động. Hãy chụp mã vạch, đọc dãy số bên dưới và nhập vào ô.');
+        }
       } else {
         setCamError('Trình duyệt này chưa hỗ trợ nhận mã tự động. Hãy chụp mã vạch, đọc dãy số bên dưới và nhập vào ô.');
       }
@@ -142,10 +207,11 @@ export default function BarcodeScan({ onSaved }: { onSaved: (p: Saved) => void }
           )}
         </div>
         <div className={`barcode-camera ${camOn ? 'on' : ''}`}>
-          <video ref={videoRef} muted playsInline />
+          <video ref={videoRef} muted playsInline autoPlay />
           {!camOn && <p className="empty-note"><Camera size={15} /> Camera tắt — bấm "Mở camera để quét".</p>}
           {camOn && <div className="barcode-frame" aria-hidden="true" />}
         </div>
+        {camOn && scanHint && <p className="ok-note"><ScanBarcode size={15} /> {scanHint}</p>}
         {camError && <p className="warn-note">{camError}</p>}
 
         <label className="field"><span><Keyboard size={14} /> Mã vạch (8–13 số, in dưới vạch kẻ)</span>
