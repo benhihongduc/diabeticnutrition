@@ -583,6 +583,11 @@ h1 span { color: var(--green-deep); }
     transform: translateX(-105%);
     transition: transform 0.25s ease;
     box-shadow: 0 0 40px rgba(0,0,0,0.2);
+    /* Chiều cao thật nhìn thấy trên iPhone (không tính phần thanh Safari che) */
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
   }
   .sidebar-open { transform: translateX(0); }
   .sidebar-close { margin-left: auto; }
