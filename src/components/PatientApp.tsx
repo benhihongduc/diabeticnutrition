@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Activity, BarChart3, BookOpen, Camera, ClipboardList, Droplets, History, Leaf, LogOut, Menu, Pill, Salad, ScanBarcode, User, Utensils, X,
+  Activity, BarChart3, BookOpen, Camera, ClipboardList, Clock3, Droplets, History, Leaf, LogOut, Menu, Pill, Salad, ScanBarcode, User, Utensils, X,
 } from 'lucide-react';
 import type { Profile, Dish, Reminder, PlanEntry, DiaryEntry, ScanResult } from '../lib/types';
 import { calcBmi, fetchMedicationRules, screenMedications } from '../lib/data';
@@ -28,7 +28,7 @@ async function fetchSurveyScores(): Promise<{ dics: number | null; sdsca: number
   return out;
 }
 
-type Tab = 'overview' | 'planner' | 'scan' | 'scanhistory' | 'barcode' | 'bank' | 'diary' | 'survey' | 'profile';
+type Tab = 'overview' | 'planner' | 'scan' | 'scanhistory' | 'barcode' | 'bank' | 'diary' | 'reminders' | 'survey' | 'profile';
 
 type Props = {
   profile: Profile | null;
@@ -45,6 +45,7 @@ type Props = {
   onAddReminder: (r: { title: string; reminder_type: Reminder['reminder_type']; time_of_day: string }) => Promise<void>;
   onToggleReminder: (r: Reminder) => Promise<void>;
   onDeleteReminder: (id: string) => Promise<void>;
+  onMarkMedStatus: (r: Reminder, status: 'taken' | 'missed') => Promise<void>;
   onSaveScanDiary: (r: ScanResult) => Promise<void>;
   onSaveProfile: (patch: Partial<Profile>) => Promise<void>;
 };
@@ -87,6 +88,7 @@ export default function PatientApp(props: Props) {
             ['barcode', 'Quét mã vạch', <ScanBarcode size={19} key="i" />],
             ['bank', 'Ngân hàng món ăn', <Salad size={19} key="i" />],
             ['diary', 'Nhật ký', <BookOpen size={19} key="i" />],
+            ['reminders', 'Lịch nhắc', <Clock3 size={19} key="i" />],
             ['survey', 'Bảng hỏi', <ClipboardList size={19} key="i" />],
             ['profile', 'Cá nhân', <User size={19} key="i" />],
           ] as [Tab, string, React.ReactNode][]).map(([key, label, icon]) => (
@@ -251,6 +253,19 @@ export default function PatientApp(props: Props) {
           )}
 
           {tab === 'survey' && <SurveyTab />}
+
+          {tab === 'reminders' && (
+            <Reminders
+              reminders={props.reminders}
+              plan={props.plan}
+              profile={props.profile}
+              onAddReminder={props.onAddReminder}
+              onToggleReminder={props.onToggleReminder}
+              onDeleteReminder={props.onDeleteReminder}
+              onMarkMedStatus={props.onMarkMedStatus}
+              onToggleMeal={props.onToggleMeal}
+            />
+          )}
 
           {tab === 'profile' && (
             <ProfileTab profile={props.profile} onSave={props.onSaveProfile} />
