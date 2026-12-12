@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './lib/supabaseClient';
 import type { Dish, DishPhoto, DishVersion, DiaryEntry, Invite, PlanEntry, Profile, Reminder, ScanResult } from './lib/types';
 import { fetchDishPhotos, fetchDishVersions, fetchDishes, fetchPlan, fetchProfile, fetchReminders, loadSession, bankVersion, type Session } from './lib/data';
 import AuthScreen from './components/AuthScreen';
 import PatientApp from './components/PatientApp';
 import AdminApp from './components/AdminApp';
+
+const typeText: Record<string, string> = {
+  meal: 'Bữa ăn', medication: 'Uống thuốc', activity: 'Vận động',
+  appointment: 'Tái khám', lab: 'Xét nghiệm', weight: 'Cân nặng',
+};
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -19,6 +24,7 @@ export default function App() {
   const [invites, setInvites] = useState<Invite[]>([]);
   const [bankV, setBankV] = useState('1');
   const [notice, setNotice] = useState<string | null>(null);
+  const notifiedRef = useRef<Set<string>>(new Set());
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -71,6 +77,32 @@ export default function App() {
     return () => sub.subscription.unsubscribe();
   }, [reloadAll]);
 
+  // Nhắc ngay trên trình duyệt/điện thoại khi trang đang mở: kiểm tra mỗi phút,
+  // hiện thông báo hệ thống ở đúng khung giờ nhắc (một lần mỗi giờ, mỗi ngày).
+  useEffect(() => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      void Notification.requestPermission();
+    }
+    const tick = (): void => {
+      const now = new Date();
+      const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const dayKey = now.toISOString().slice(0, 10);
+      for (const r of reminders) {
+        const key = `${dayKey}-${r.id}-${hm}`;
+        if (r.time_of_day.slice(0, 5) === hm && !notifiedRef.current.has(key)) {
+          notifiedRef.current.add(key);
+          if ('Notification' in window && Notification.permission === 'granted') {
+            const n = new Notification('Nhắc từ Bữa Lành', { body: `${r.title} (${typeText[r.reminder_type] ?? ''})`.trim(), tag: key });
+            n.onclick = (): void => { window.focus(); n.close(); };
+          }
+        }
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(timer);
+  }, [reminders]);
+
   const signOut = async (): Promise<void> => {
     await supabase.auth.signOut();
   };
@@ -107,7 +139,7 @@ export default function App() {
 
   const saveDish = async (draft: Partial<Dish> & { name: string; category: string }): Promise<void> => {
     const num = (v: unknown): number | null => (v === '' || v == null ? null : Number(v));
-    await supabase.from('dishes').insert({
+    const values = {
       name: draft.name,
       category: draft.category,
       description: draft.description ?? null,
@@ -118,10 +150,23 @@ export default function App() {
       fiber: num(draft.fiber),
       gi: num(draft.gi),
       source: draft.source ?? null,
-      approved: false,
-      created_by: session?.userId,
-    });
+      meal_types: draft.meal_types ?? [],
+    };
+    if (draft.id) {
+      const { error } = await supabase.from('dishes').update(values).eq('id', draft.id);
+      setNotice(error ? 'Không lưu được thay đổi. Món đã chuyên gia duyệt thì không tự sửa được.' : 'Đã lưu thay đổi cho món.');
+    } else {
+      const { error } = await supabase.from('dishes').insert({ ...values, approved: false, created_by: session?.userId });
+      setNotice(error ? 'Không thêm được món. Hãy thử lại.' : 'Đã thêm món mới (trạng thái nháp).');
+    }
     await supabase.rpc('bump_bank_version');
+    if (session) await reloadAll(session);
+  };
+
+  const deleteDish = async (id: string): Promise<void> => {
+    const { error } = await supabase.from('dishes').delete().eq('id', id);
+    setNotice(error ? 'Không xóa được món. Món đã chuyên gia duyệt thì không tự xóa được.' : 'Đã xóa món.');
+    if (!error) await supabase.rpc('bump_bank_version');
     if (session) await reloadAll(session);
   };
 
@@ -143,6 +188,11 @@ export default function App() {
 
   const deleteReminder = async (id: string): Promise<void> => {
     await supabase.from('reminders').delete().eq('id', id);
+    if (session) await reloadAll(session);
+  };
+
+  const markMedStatus = async (r: Reminder, status: 'taken' | 'missed'): Promise<void> => {
+    await supabase.from('reminders').update({ status_today: r.status_today === status ? null : status }).eq('id', r.id);
     if (session) await reloadAll(session);
   };
 
@@ -220,11 +270,13 @@ export default function App() {
         onAddToPlan={addToPlan}
         onToggleMeal={toggleMeal}
         onSaveDish={saveDish}
+        onDeleteDish={deleteDish}
         onDuplicate={duplicateDish}
         onAddReminder={addReminder}
         onToggleReminder={toggleReminder}
         onDeleteReminder={deleteReminder}
         onSaveScanDiary={saveScanDiary}
+        onMarkMedStatus={markMedStatus}
         onSaveProfile={saveProfile}
       />
     </>
