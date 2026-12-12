@@ -1084,3 +1084,41 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--line); bor
   flex-wrap: wrap; text-align: center; white-space: normal;
 }
 .barcode-camera p svg { flex-shrink: 0; }
+
+.carb-swap-box {
+  background: var(--cream, #faf8f2); border: 1px dashed var(--line, #e5e2d9);
+  border-radius: 10px; padding: 10px 13px; font-size: 0.88rem; line-height: 1.5;
+}
+.carb-swap-box ul { margin: 6px 0 6px; padding-left: 18px; }
+.carb-swap-box small { color: var(--ink-soft, #6b6b60); }
+.carb-swap-inline {
+  margin: 6px 0 0; font-size: 0.8rem; color: var(--green-deep, #2e7d5b);
+  display: flex; align-items: flex-start; gap: 5px;
+}
+.carb-swap-inline svg { flex-shrink: 0; margin-top: 2px; }
+.swap-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  align-self: flex-start; max-width: 100%;
+  background: var(--mint-soft, #eaf6ef); color: var(--green-deep, #2e7d5b);
+  border: 1px solid var(--green-deep, #2e7d5b);
+  border-radius: 999px; padding: 3px 10px;
+  font-size: 0.74rem; font-weight: 700; line-height: 1.3;
+}
+.swap-badge svg { flex-shrink: 0; }
+
+/* ---------- Medication quick reminders ---------- */
+.med-reminder-row { flex-wrap: wrap; }
+.med-reminder-row .reminder-copy { flex: 1; min-width: 140px; }
+.med-reminder-row input[type="time"] { width: auto; }
+.med-reminder-row .ghost-button { margin-left: 0; white-space: nowrap; }
+.med-status-actions { display: flex; gap: 6px; margin-left: auto; }
+.pill-button {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1.5px solid var(--line, #e5e2d9); border-radius: 999px;
+  background: #fff; color: var(--ink-soft, #6b6b60);
+  font: inherit; font-size: 0.8rem; font-weight: 600;
+  padding: 5px 11px; cursor: pointer; white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.pill-button.pill-taken { background: var(--mint-soft, #e8f5ee); border-color: var(--green-deep, #2e7d5b); color: var(--green-deep, #2e7d5b); }
+.pill-button.pill-missed { background: #fbe9e6; border-color: #b3423a; color: #8a3128; }
