@@ -107,7 +107,7 @@ export default function App() {
 
   const saveDish = async (draft: Partial<Dish> & { name: string; category: string }): Promise<void> => {
     const num = (v: unknown): number | null => (v === '' || v == null ? null : Number(v));
-    await supabase.from('dishes').insert({
+    const values = {
       name: draft.name,
       category: draft.category,
       description: draft.description ?? null,
@@ -118,10 +118,23 @@ export default function App() {
       fiber: num(draft.fiber),
       gi: num(draft.gi),
       source: draft.source ?? null,
-      approved: false,
-      created_by: session?.userId,
-    });
+      meal_types: draft.meal_types ?? [],
+    };
+    if (draft.id) {
+      const { error } = await supabase.from('dishes').update(values).eq('id', draft.id);
+      setNotice(error ? 'Không lưu được thay đổi. Món đã chuyên gia duyệt thì không tự sửa được.' : 'Đã lưu thay đổi cho món.');
+    } else {
+      const { error } = await supabase.from('dishes').insert({ ...values, approved: false, created_by: session?.userId });
+      setNotice(error ? 'Không thêm được món. Hãy thử lại.' : 'Đã thêm món mới (trạng thái nháp).');
+    }
     await supabase.rpc('bump_bank_version');
+    if (session) await reloadAll(session);
+  };
+
+  const deleteDish = async (id: string): Promise<void> => {
+    const { error } = await supabase.from('dishes').delete().eq('id', id);
+    setNotice(error ? 'Không xóa được món. Món đã chuyên gia duyệt thì không tự xóa được.' : 'Đã xóa món.');
+    if (!error) await supabase.rpc('bump_bank_version');
     if (session) await reloadAll(session);
   };
 
@@ -143,6 +156,11 @@ export default function App() {
 
   const deleteReminder = async (id: string): Promise<void> => {
     await supabase.from('reminders').delete().eq('id', id);
+    if (session) await reloadAll(session);
+  };
+
+  const markMedStatus = async (r: Reminder, status: 'taken' | 'missed'): Promise<void> => {
+    await supabase.from('reminders').update({ status_today: r.status_today === status ? null : status }).eq('id', r.id);
     if (session) await reloadAll(session);
   };
 
@@ -220,11 +238,13 @@ export default function App() {
         onAddToPlan={addToPlan}
         onToggleMeal={toggleMeal}
         onSaveDish={saveDish}
+        onDeleteDish={deleteDish}
         onDuplicate={duplicateDish}
         onAddReminder={addReminder}
         onToggleReminder={toggleReminder}
         onDeleteReminder={deleteReminder}
         onSaveScanDiary={saveScanDiary}
+        onMarkMedStatus={markMedStatus}
         onSaveProfile={saveProfile}
       />
     </>
