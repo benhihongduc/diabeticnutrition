@@ -579,16 +579,10 @@ h1 span { color: var(--green-deep); }
 @media (max-width: 860px) {
   .mobile-only { display: flex; }
   .sidebar {
-    position: fixed; left: 0; top: 0; z-index: 60; /* cao hơn .sidebar-backdrop (55) để menu không bị phủ xám */
-    background: rgba(255, 255, 255, 0.98);
+    position: fixed; left: 0; top: 0; z-index: 50;
     transform: translateX(-105%);
     transition: transform 0.25s ease;
     box-shadow: 0 0 40px rgba(0,0,0,0.2);
-    /* Chiều cao thật nhìn thấy trên iPhone (không tính phần thanh Safari che) */
-    height: 100vh;
-    height: 100dvh;
-    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-    overscroll-behavior: contain;
   }
   .sidebar-open { transform: translateX(0); }
   .sidebar-close { margin-left: auto; }
@@ -1122,3 +1116,17 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--line); bor
 }
 .pill-button.pill-taken { background: var(--mint-soft, #e8f5ee); border-color: var(--green-deep, #2e7d5b); color: var(--green-deep, #2e7d5b); }
 .pill-button.pill-missed { background: #fbe9e6; border-color: #b3423a; color: #8a3128; }
+
+.fit-actions { display: flex; gap: 10px; margin: 10px 0 14px; }
+.fit-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 10px 0 6px; }
+.fit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--ink-soft, #6b6b60); }
+.fit-field input { min-width: 130px; }
+.fit-log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fit-log-row { display: flex; align-items: center; gap: 12px;
+  padding: 9px 12px; border: 1px solid var(--line, #e5e2d9);
+  border-radius: 10px; background: #fff; font-size: 0.92rem; }
+.fit-log-row:nth-child(odd) { background: var(--mint-soft, #f4faf6); }
+.fit-log-date { font-weight: 600; min-width: 92px; color: var(--ink, #3a3a32); }
+.fit-log-value { color: var(--ink-soft, #6b6b60); }
+.fit-log-actions { margin-left: auto; display: flex; gap: 6px; }
+.scan-history-bar.bar-minutes { background: var(--blue-soft, #3d7ea6); }
