@@ -101,14 +101,16 @@ export default function PatientApp(props: Props) {
       </aside>
 
       <main className="main-content">
-        <button
-          className="menu-trigger mobile-only"
-          onClick={() => setNavOpen(true)}
-          aria-label={navOpen ? 'Đóng menu' : 'Mở menu'}
-          aria-expanded={navOpen}
-        >
-          {navOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {!navOpen && (
+          <button
+            className="menu-trigger mobile-only"
+            onClick={() => setNavOpen(true)}
+            aria-label="Mở menu"
+            aria-expanded={false}
+          >
+            <Menu size={20} />
+          </button>
+        )}
         {navOpen && <button className="sidebar-backdrop mobile-only" onClick={() => setNavOpen(false)} aria-label="Đóng menu" />}
         <div className="page-wrap">
           {tab === 'overview' && (
