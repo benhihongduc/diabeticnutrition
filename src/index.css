@@ -579,7 +579,8 @@ h1 span { color: var(--green-deep); }
 @media (max-width: 860px) {
   .mobile-only { display: flex; }
   .sidebar {
-    position: fixed; left: 0; top: 0; z-index: 50;
+    position: fixed; left: 0; top: 0; z-index: 60; /* cao hơn .sidebar-backdrop (55) để menu không bị phủ xám */
+    background: rgba(255, 255, 255, 0.98);
     transform: translateX(-105%);
     transition: transform 0.25s ease;
     box-shadow: 0 0 40px rgba(0,0,0,0.2);
