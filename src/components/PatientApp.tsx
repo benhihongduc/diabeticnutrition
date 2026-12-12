@@ -5,7 +5,6 @@ import {
 import type { Profile, Dish, Reminder, PlanEntry, DiaryEntry, ScanResult } from '../lib/types';
 import { calcBmi, fetchMedicationRules, screenMedications } from '../lib/data';
 import { activityMinutesTarget, waterMlTarget } from '../lib/mealplanner';
-import { saveActivityLog, deleteActivityLog, fetchActivityLogs, todayIso, type ActivityLog } from '../lib/fit';
 import type { MedicationRule } from '../lib/types';
 import MealPlanner from './MealPlanner';
 import ScanMeal from './ScanMeal';
@@ -57,101 +56,11 @@ export default function PatientApp(props: Props) {
   const [tab, setTab] = useState<Tab>('overview');
   const [navOpen, setNavOpen] = useState(false);
   const [surveyScores, setSurveyScores] = useState<{ dics: number | null; sdsca: number | null } | null>(null);
-  const [activityLogs, setActivityLogs] = useState<ActivityLog[] | null>(null);
-  const [actDate, setActDate] = useState(todayIso());
-  const [actSteps, setActSteps] = useState('');
-  const [actMinutes, setActMinutes] = useState('');
-  const [actBusy, setActBusy] = useState(false);
-  const [actError, setActError] = useState<string | null>(null);
-  const [actSaved, setActSaved] = useState(false);
   const date = today();
 
-  const loadActivityLogs = (): void => {
-    fetchActivityLogs(7)
-      .then(setActivityLogs)
-      .catch(() => setActivityLogs([]));
-  };
-
   useEffect(() => {
-    if (tab === 'overview') {
-      void fetchSurveyScores().then(setSurveyScores);
-      loadActivityLogs();
-    }
+    if (tab === 'overview') void fetchSurveyScores().then(setSurveyScores);
   }, [tab]);
-
-  const openEditDay = (log: ActivityLog): void => {
-    setActDate(log.log_date);
-    setActSteps(log.steps != null ? String(log.steps) : '');
-    setActMinutes(log.active_minutes != null ? String(log.active_minutes) : '');
-    setActSaved(false);
-    setActError(null);
-  };
-
-  const handleSaveActivity = async (): Promise<void> => {
-    setActError(null);
-    setActSaved(false);
-    const stepsRaw = actSteps.trim();
-    const minRaw = actMinutes.trim();
-    const steps = stepsRaw === '' ? null : Number(stepsRaw);
-    const minutes = minRaw === '' ? null : Number(minRaw);
-    if (steps === null && minutes === null) {
-      setActError('Hãy nhập số bước chân hoặc số phút vận động (hoặc cả hai).');
-      return;
-    }
-    if ((steps != null && (!Number.isInteger(steps) || steps < 0 || steps > 200000))
-      || (minutes != null && (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440))) {
-      setActError('Số liệu không hợp lệ. Bước chân từ 0–200.000, phút vận động từ 0–1440.');
-      return;
-    }
-    try {
-      setActBusy(true);
-      await saveActivityLog({ date: actDate, steps, activeMinutes: minutes });
-      setActSaved(true);
-      setActSteps('');
-      setActMinutes('');
-      loadActivityLogs();
-    } catch (e) {
-      setActError(e instanceof Error ? e.message : 'Không lưu được số liệu vận động.');
-    } finally {
-      setActBusy(false);
-    }
-  };
-
-  const handleDeleteActivity = async (logDate: string): Promise<void> => {
-    if (!window.confirm('Xóa số liệu vận động ngày này? Hành động này không thể hoàn tác.')) return;
-    try {
-      await deleteActivityLog(logDate);
-      loadActivityLogs();
-    } catch (e) {
-      setActError(e instanceof Error ? e.message : 'Không xóa được số liệu vận động.');
-    }
-  };
-
-  const chartDays = (() => {
-    const byDate = new Map((activityLogs ?? []).map((l) => [l.log_date, l]));
-    const out: { key: string; label: string; steps: number | null; minutes: number | null; isToday: boolean }[] = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const k = d.toISOString().slice(0, 10);
-      const v = byDate.get(k);
-      out.push({
-        key: k,
-        label: d.toLocaleDateString('vi-VN', { weekday: 'short' }),
-        steps: v?.steps ?? null,
-        minutes: v?.active_minutes ?? null,
-        isToday: i === 0,
-      });
-    }
-    return out;
-  })();
-  const loggedDays = chartDays.filter((d) => d.steps != null || d.minutes != null).length;
-  const avgSteps = loggedDays > 0
-    ? Math.round(chartDays.reduce((a, d) => a + (d.steps ?? 0), 0) / loggedDays)
-    : null;
-  const avgMinutes = loggedDays > 0
-    ? Math.round(chartDays.reduce((a, d) => a + (d.minutes ?? 0), 0) / loggedDays)
-    : null;
 
   const doneCount = props.plan.filter((p: PlanEntry) => p.done).length;
   const totalKcal = props.plan.reduce((a, p: PlanEntry) => a + (p.calories ?? 0) * p.portion, 0);
@@ -194,14 +103,16 @@ export default function PatientApp(props: Props) {
       </aside>
 
       <main className="main-content">
-        <button
-          className="menu-trigger mobile-only"
-          onClick={() => setNavOpen(true)}
-          aria-label={navOpen ? 'Đóng menu' : 'Mở menu'}
-          aria-expanded={navOpen}
-        >
-          {navOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {!navOpen && (
+          <button
+            className="menu-trigger mobile-only"
+            onClick={() => setNavOpen(true)}
+            aria-label="Mở menu"
+            aria-expanded={false}
+          >
+            <Menu size={20} />
+          </button>
+        )}
         {navOpen && <button className="sidebar-backdrop mobile-only" onClick={() => setNavOpen(false)} aria-label="Đóng menu" />}
         <div className="page-wrap">
           {tab === 'overview' && (
@@ -251,114 +162,6 @@ export default function PatientApp(props: Props) {
                     <small>Tham khảo theo cân nặng. Nếu bác sĩ đã hạn chế nước, hãy theo hướng dẫn của bác sĩ.</small>
                   </div>
                 </div>
-              </section>
-              <section className="card-soft">
-                <h3><Activity size={17} /> Vận động 7 ngày gần nhất</h3>
-                <p className="empty-note">
-                  Tự ghi số bước chân và phút vận động mỗi ngày (xem số trên điện thoại hoặc đồng hồ của bạn).
-                  Google Fit đã ngừng nhận ứng dụng mới nên ứng dụng dùng nhập tay — đơn giản và không cần kết nối.
-                </p>
-                <div className="fit-form">
-                  <label className="fit-field">
-                    <span>Ngày</span>
-                    <input type="date" value={actDate} max={todayIso()} onChange={(e) => { setActDate(e.target.value); setActSaved(false); }} />
-                  </label>
-                  <label className="fit-field">
-                    <span>Số bước chân</span>
-                    <input
-                      type="number" inputMode="numeric" min={0} step={1}
-                      placeholder="VD: 6000"
-                      value={actSteps}
-                      onChange={(e) => { setActSteps(e.target.value); setActSaved(false); }}
-                    />
-                  </label>
-                  <label className="fit-field">
-                    <span>Phút vận động</span>
-                    <input
-                      type="number" inputMode="numeric" min={0} step={1}
-                      placeholder="VD: 30"
-                      value={actMinutes}
-                      onChange={(e) => { setActMinutes(e.target.value); setActSaved(false); }}
-                    />
-                  </label>
-                  <button className="primary-button" onClick={handleSaveActivity} disabled={actBusy}>
-                    {actBusy ? 'Đang lưu…' : 'Lưu số liệu'}
-                  </button>
-                </div>
-                {actSaved && <p className="empty-note">Đã lưu số liệu vận động. Cùng ngày nhập lại sẽ ghi đè số cũ.</p>}
-                {actError && <p className="empty-note note-severe">{actError}</p>}
-                {chartDays.some((d) => d.steps != null || d.minutes != null) && (
-                  <>
-                    <div className="scan-history-chart">
-                      {chartDays.map((d) => (
-                        <div key={d.key} className="scan-history-col">
-                          <div className="scan-history-barwrap">
-                            <div
-                              className={`scan-history-bar${d.isToday ? ' is-today' : ''}`}
-                              style={{ height: d.steps != null ? `${Math.max(4, Math.round((d.steps / Math.max(1, ...chartDays.map((x) => x.steps ?? 0)))) * 100)}%` : '4px', opacity: d.steps != null ? 1 : 0.25 }}
-                            />
-                          </div>
-                          <span className="scan-history-kcal">{d.steps != null ? d.steps.toLocaleString('vi-VN') : '—'}</span>
-                          <span className={`scan-history-day${d.isToday ? ' is-today' : ''}`}>{d.label}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="empty-note">
-                      Cột là số bước chân mỗi ngày, “—” là ngày chưa nhập.
-                      {avgSteps != null && ` Trung bình những ngày có nhập: ${avgSteps.toLocaleString('vi-VN')} bước/ngày.`}
-                    </p>
-                    <div className="scan-history-chart">
-                      {chartDays.map((d) => (
-                        <div key={d.key} className="scan-history-col">
-                          <div className="scan-history-barwrap">
-                            <div
-                              className={`scan-history-bar bar-minutes${d.isToday ? ' is-today' : ''}`}
-                              style={{ height: d.minutes != null ? `${Math.max(4, Math.round((d.minutes / Math.max(1, ...chartDays.map((x) => x.minutes ?? 0)))) * 100)}%` : '4px', opacity: d.minutes != null ? 1 : 0.25 }}
-                            />
-                          </div>
-                          <span className="scan-history-kcal">{d.minutes != null ? `${d.minutes}′` : '—'}</span>
-                          <span className={`scan-history-day${d.isToday ? ' is-today' : ''}`}>{d.label}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="empty-note">
-                      Cột là phút vận động mỗi ngày (“′” = phút), “—” là ngày chưa nhập.
-                      {avgMinutes != null && ` Trung bình những ngày có nhập: ${avgMinutes} phút/ngày.`}
-                      {activityMin != null && ` Mục tiêu tham khảo: ${activityMin} phút/ngày.`}
-                    </p>
-                  </>
-                )}
-                {activityLogs == null ? (
-                  <p className="empty-note">Đang tải dữ liệu vận động…</p>
-                ) : activityLogs.length === 0 ? (
-                  <p className="empty-note">
-                    Chưa có số liệu nào. Nhập ngày gần nhất phía trên — mất vài giây mỗi ngày là đủ theo dõi tiến độ.
-                  </p>
-                ) : (
-                  <ul className="fit-log-list">
-                    {activityLogs.map((log) => (
-                      <li key={log.log_date} className="fit-log-row">
-                        <span className="fit-log-date">
-                          {new Date(`${log.log_date}T00:00:00`).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' })}
-                        </span>
-                        <span className="fit-log-value">
-                          {log.steps != null ? `${log.steps.toLocaleString('vi-VN')} bước` : '— bước'}
-                        </span>
-                        <span className="fit-log-value">
-                          {log.active_minutes != null ? `${log.active_minutes} phút` : '— phút'}
-                        </span>
-                        <span className="fit-log-actions">
-                          <button className="pill-button" onClick={() => openEditDay(log)}>Sửa</button>
-                          <button className="pill-button pill-missed" onClick={() => void handleDeleteActivity(log.log_date)}>Xóa</button>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className="empty-note">
-                  Mục tiêu vận động tham khảo: {activityMin != null ? `${activityMin} phút/ngày` : 'chưa đủ dữ liệu hồ sơ'}.
-                  Số liệu tự ghi — chỉ tham khảo, không phải chỉ đo y khoa.
-                </p>
               </section>
               <button className="primary-button big" onClick={() => setTab('scan')}>
                 <Camera size={18} /> Quét nhanh bữa ăn
