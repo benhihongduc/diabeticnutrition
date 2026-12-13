@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import type { ReactNode } from 'react';
 import { supabase } from './supabaseClient';
 import type { Profile, Dish, DishPhoto, DishVersion, Reminder, PlanEntry, MedicationRule } from './types';
 
@@ -126,7 +125,9 @@ export function useLoaded<T>(loader: () => Promise<T>, deps: unknown[]): { data:
   return { data, loading, error };
 }
 
-export function StatusPill({ tone, children }: { tone: 'ok' | 'warn' | 'muted'; children: ReactNode }) {
-  const tones = { ok: 'pill-ok', warn: 'pill-warn', muted: 'pill-muted' } as const;
-  return <span className={`pill ${tones[tone]}`}>{children}</span>;
+// Thông tin nhóm thuốc ĐTĐ: RLS chỉ trả dòng đã duyệt cho người đã đăng nhập (admin thấy cả bản nháp).
+export async function fetchDrugGroups(): Promise<Record<string, unknown>[]> {
+  const { data, error } = await supabase.from('nhom_thuoc_dtd').select('*, hoat_chat_dtd(*)').order('group_number');
+  if (error) throw error;
+  return (data ?? []) as Record<string, unknown>[];
 }

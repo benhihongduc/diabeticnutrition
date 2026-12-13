@@ -80,6 +80,7 @@ export type Reminder = {
   detail: string | null;
   time_of_day: string;
   done_today: boolean;
+  status_today: 'taken' | 'missed' | null;
 };
 
 export type Profile = {

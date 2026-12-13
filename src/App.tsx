@@ -16,7 +16,6 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [dishes, setDishes] = useState<(Dish & { photos: DishPhoto[]; versions: DishVersion[] })[]>([]);
-  const [photos, setPhotos] = useState<DishPhoto[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [plan, setPlan] = useState<PlanEntry[]>([]);
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
@@ -43,7 +42,6 @@ export default function App() {
       photos: (ph ?? []).filter((x: DishPhoto) => x.dish_id === dish.id),
       versions: (v ?? []).filter((x: DishVersion) => x.dish_id === dish.id),
     })));
-    setPhotos(ph ?? []);
     setBankV(bv);
     if (p?.role === 'admin') {
       const { data: parts } = await supabase.rpc('admin_list_participants');
@@ -197,9 +195,6 @@ export default function App() {
   };
 
   const saveScanDiary = async (r: ScanResult): Promise<void> => {
-    const totals = r.items.reduce((a, i) => ({
-      kcal: a.kcal + i.kcal, carbs: a.carbs, protein: a.protein, fat: a.fat, fiber: a.fiber,
-    }), { kcal: 0, carbs: 0, protein: 0, fat: 0, fiber: 0 });
     await supabase.from('food_diary').insert({
       meal_type: 'snack',
       notes: 'Quét nhanh bữa ăn (ước đoán)',

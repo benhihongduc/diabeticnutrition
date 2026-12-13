@@ -1,0 +1,2094 @@
+{
+ "foods": [
+  {
+   "id": "gao",
+   "name": "Gạo",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 27,
+   "unitLabel": "g",
+   "state": "sống/khô",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "com_trang_thap_dd",
+   "name": "Cơm trắng (Tháp dinh dưỡng 2025)",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 50,
+   "unitLabel": "g (1/2 bát con)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "com_trang",
+   "name": "Cơm",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 55,
+   "unitLabel": "g",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "xoi",
+   "name": "Xôi",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 40,
+   "unitLabel": "g",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "hat_bap_luoc",
+   "name": "Hạt bắp luộc",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 56,
+   "unitLabel": "g",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "ngo_nep_luoc",
+   "name": "Ngô nếp luộc",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 117,
+   "unitLabel": "g (1 bắp)",
+   "state": "chín (cả lõi)",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "banh_mi",
+   "name": "Bánh mì",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 38,
+   "unitLabel": "g (1/2 cái)",
+   "state": "ăn liền",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "banh_pho",
+   "name": "Bánh phở",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 62,
+   "unitLabel": "g (1/2 bát con)",
+   "state": "chín/tươi",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "bun_tuoi_thap_dd",
+   "name": "Bún tươi (Tháp dinh dưỡng 2025)",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 76,
+   "unitLabel": "g (1/2 bát con)",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "bun",
+   "name": "Bún",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 78,
+   "unitLabel": "g",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "com",
+   "name": "Cốm",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 30,
+   "unitLabel": "g",
+   "state": "ăn liền",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "mi_soi_kho",
+   "name": "Mì sợi khô",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 27,
+   "unitLabel": "g",
+   "state": "khô",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_lang",
+   "name": "Khoai lang",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 76,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_lang_luoc",
+   "name": "Khoai lang luộc",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 66,
+   "unitLabel": "g",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_tay",
+   "name": "Khoai tây",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 95,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_tay_luoc",
+   "name": "Khoai tây luộc",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 100,
+   "unitLabel": "g (1 củ)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_so",
+   "name": "Khoai sọ",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 79,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_so_luoc",
+   "name": "Khoai sọ luộc",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 74,
+   "unitLabel": "g (3 củ)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_mon",
+   "name": "Khoai môn",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 83,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "khoai_mi",
+   "name": "Khoai mì",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 59,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "cu_au",
+   "name": "Củ ấu",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 78,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "cu_dong",
+   "name": "Củ dong",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 76,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "cu_san_day",
+   "name": "Củ sắn dây",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 76,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "cu_tu",
+   "name": "Củ từ",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "ngu_coc_khoai_cu",
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "gramsPerUnit": 98,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "mien_dong_kho",
+   "name": "Miến dong khô",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "che_bien_khoai_cu",
+   "subGroupName": "Sản phẩm chế biến của khoai củ",
+   "gramsPerUnit": 24,
+   "unitLabel": "g",
+   "state": "khô",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 80
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "mien_dong_luoc",
+   "name": "Miến dong luộc",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "che_bien_khoai_cu",
+   "subGroupName": "Sản phẩm chế biến của khoai củ",
+   "gramsPerUnit": 70,
+   "unitLabel": "g",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 80
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "mien_chin_thap_dd",
+   "name": "Miến đã nấu chín (Tháp dinh dưỡng 2025)",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "che_bien_khoai_cu",
+   "subGroupName": "Sản phẩm chế biến của khoai củ",
+   "gramsPerUnit": 85,
+   "unitLabel": "g",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 80
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "bot_san_day",
+   "name": "Bột sắn dây",
+   "groupId": "ngu_coc",
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "subGroupId": "che_bien_khoai_cu",
+   "subGroupName": "Sản phẩm chế biến của khoai củ",
+   "gramsPerUnit": 24,
+   "unitLabel": "g",
+   "state": "khô",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 80
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_bo_nac",
+   "name": "Thịt bò nạc",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 33,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_do_nac",
+   "recommendedPriority": 2,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_heo_nac",
+   "name": "Thịt heo nạc",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 37,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_do_nac",
+   "recommendedPriority": 2,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_lon_nac_luoc",
+   "name": "Thịt lợn nạc vai luộc",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 27,
+   "unitLabel": "g (3 miếng)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_do_nac",
+   "recommendedPriority": 2,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "cha_bong",
+   "name": "Chà bông",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 15,
+   "unitLabel": "g",
+   "state": "chế biến",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_do_nac",
+   "recommendedPriority": 3,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "cha_lua",
+   "name": "Chả lụa",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 33,
+   "unitLabel": "g",
+   "state": "chế biến",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_do_nac",
+   "recommendedPriority": 3,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "ech",
+   "name": "Ếch",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 35,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_trang_trung",
+   "recommendedPriority": 1,
+   "nameLowFatTable": "Thịt ếch"
+  },
+  {
+   "id": "tim_bo",
+   "name": "Tim bò",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 47,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_do_nac",
+   "recommendedPriority": 2,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "ca_nuc",
+   "name": "Cá nục",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 35,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thuy_hai_san",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "ca_loc",
+   "name": "Cá lóc",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 38,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thuy_hai_san",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "cua_bien",
+   "name": "Cua biển",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 40,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thuy_hai_san",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "luon",
+   "name": "Lươn",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 35,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thuy_hai_san",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "muc",
+   "name": "Mực",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 43,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thuy_hai_san",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "tom",
+   "name": "Tôm",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 38,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thuy_hai_san",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "tom_dong_rang",
+   "name": "Tôm đồng rang",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 27,
+   "unitLabel": "g (2 thìa)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thuy_hai_san",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "long_trang_trung_ga",
+   "name": "Lòng trắng trứng gà",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 68,
+   "unitLabel": "g",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "thit_trang_trung",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "dau_hu",
+   "name": "Đậu hũ",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 64,
+   "unitLabel": "g",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "dam_thuc_vat",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "dau_phu_ran",
+   "name": "Đậu phụ rán",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 52,
+   "unitLabel": "g (2 miếng)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "dam_thuc_vat",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "sua_dau_nanh",
+   "name": "Sữa đậu nành",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 226,
+   "unitLabel": "g (tương đương 100g đậu)",
+   "state": "lỏng",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "dam_thuc_vat",
+   "recommendedPriority": 1,
+   "nameLowFatTable": "Sữa đậu nành (tương đương 100 g đậu)"
+  },
+  {
+   "id": "dau_xanh",
+   "name": "Đậu xanh",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 30,
+   "unitLabel": "g",
+   "state": "hạt khô",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "dam_thuc_vat",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "dau_den",
+   "name": "Đậu đen",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_it",
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 30,
+   "unitLabel": "g",
+   "state": "hạt khô",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   },
+   "macrosSource": "subGroup",
+   "category": "dam_thuc_vat",
+   "recommendedPriority": 1,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_ga",
+   "name": "Thịt gà",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 34,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_ga_luoc",
+   "name": "Thịt gà luộc",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 29,
+   "unitLabel": "g (1 miếng)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "suon_heo",
+   "name": "Sườn heo",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 39,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "luoi_heo",
+   "name": "Lưỡi heo",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 49,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "ca_tre",
+   "name": "Cá trê",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 42,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "ca_tram_ran",
+   "name": "Cá trắm rán",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 34,
+   "unitLabel": "g (1 miếng)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "trung_ga",
+   "name": "Trứng gà (luộc/tươi)",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 47,
+   "unitLabel": "g (1 quả)",
+   "state": "tươi/ chín",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "trung_chim_cut",
+   "name": "Trứng chim cút",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_trung_binh",
+   "subGroupName": "Nhóm béo trung bình",
+   "gramsPerUnit": 54,
+   "unitLabel": "g (4 quả)",
+   "state": "tươi/ chín",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "canh_ga",
+   "name": "Cánh gà",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_nhieu",
+   "subGroupName": "Nhóm béo nhiều (Hạn chế cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 40,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 7.5,
+    "kcal": 100
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_cuu",
+   "name": "Thịt cừu",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_nhieu",
+   "subGroupName": "Nhóm béo nhiều (Hạn chế cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 43,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 7.5,
+    "kcal": 100
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "chan_gio_heo",
+   "name": "Chân giò heo",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_nhieu",
+   "subGroupName": "Nhóm béo nhiều (Hạn chế cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 45,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 7.5,
+    "kcal": 100
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_ba_roi",
+   "name": "Thịt ba rọi",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_nhieu",
+   "subGroupName": "Nhóm béo nhiều (Hạn chế cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 46,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 7.5,
+    "kcal": 100
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "thit_vit",
+   "name": "Thịt vịt",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_nhieu",
+   "subGroupName": "Nhóm béo nhiều (Hạn chế cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 39,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 7.5,
+    "kcal": 100
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "trung_vit",
+   "name": "Trứng vịt",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_nhieu",
+   "subGroupName": "Nhóm béo nhiều (Hạn chế cho ĐTĐ tuýp 2)",
+   "gramsPerUnit": 54,
+   "unitLabel": "g",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 7.5,
+    "kcal": 100
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "bo_cau_ra_rang",
+   "name": "Thịt bồ câu ra ràng",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_rat_nhieu",
+   "subGroupName": "Nhóm béo rất nhiều (Tránh/Hạn chế tối đa)",
+   "gramsPerUnit": 35,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 10,
+    "kcal": 120
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "pate",
+   "name": "Patê",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_rat_nhieu",
+   "subGroupName": "Nhóm béo rất nhiều (Tránh/Hạn chế tối đa)",
+   "gramsPerUnit": 65,
+   "unitLabel": "g",
+   "state": "chế biến",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 10,
+    "kcal": 120
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "xuc_xich",
+   "name": "Xúc xích",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_rat_nhieu",
+   "subGroupName": "Nhóm béo rất nhiều (Tránh/Hạn chế tối đa)",
+   "gramsPerUnit": 26,
+   "unitLabel": "g",
+   "state": "chế biến",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 10,
+    "kcal": 120
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "lap_xuong",
+   "name": "Lạp xưởng",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_rat_nhieu",
+   "subGroupName": "Nhóm béo rất nhiều (Tránh/Hạn chế tối đa)",
+   "gramsPerUnit": 34,
+   "unitLabel": "g",
+   "state": "chế biến",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 10,
+    "kcal": 120
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "gio_thu",
+   "name": "Giò thủ",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_rat_nhieu",
+   "subGroupName": "Nhóm béo rất nhiều (Tránh/Hạn chế tối đa)",
+   "gramsPerUnit": 44,
+   "unitLabel": "g",
+   "state": "chế biến",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 10,
+    "kcal": 120
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "oc_heo",
+   "name": "Óc heo",
+   "groupId": "thit_ca_trung_dau",
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "subGroupId": "beo_rat_nhieu",
+   "subGroupName": "Nhóm béo rất nhiều (Tránh/Hạn chế tối đa)",
+   "gramsPerUnit": 78,
+   "unitLabel": "g",
+   "state": "sống",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 10,
+    "kcal": 120
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "rau_tuoi_chung",
+   "name": "Rau các loại (cà chua, dưa leo, bắp cải, rau muống, bầu, su su, cải xanh...)",
+   "groupId": "rau_cu_qua",
+   "groupName": "Rau lá, rau củ quả",
+   "subGroupId": "rau_cu_qua",
+   "subGroupName": "Rau lá, rau củ quả",
+   "gramsPerUnit": 80,
+   "unitLabel": "g",
+   "state": "sống sạch",
+   "macrosPerUnit": {
+    "glucid": 4,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 25
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "ca_chua_luoc",
+   "name": "Cà chua luộc",
+   "groupId": "rau_cu_qua",
+   "groupName": "Rau lá, rau củ quả",
+   "subGroupId": "rau_cu_qua",
+   "subGroupName": "Rau lá, rau củ quả",
+   "gramsPerUnit": 80,
+   "unitLabel": "g (1 quả)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 4,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 25
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "bi_xanh_luoc",
+   "name": "Bí xanh luộc",
+   "groupId": "rau_cu_qua",
+   "groupName": "Rau lá, rau củ quả",
+   "subGroupId": "rau_cu_qua",
+   "subGroupName": "Rau lá, rau củ quả",
+   "gramsPerUnit": 85,
+   "unitLabel": "g (5 miếng)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 4,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 25
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "rau_la_luoc",
+   "name": "Rau lá luộc",
+   "groupId": "rau_cu_qua",
+   "groupName": "Rau lá, rau củ quả",
+   "subGroupId": "rau_cu_qua",
+   "subGroupName": "Rau lá, rau củ quả",
+   "gramsPerUnit": 70,
+   "unitLabel": "g (1/2 bát con)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 4,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 25
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "rau_cu_luoc",
+   "name": "Rau củ luộc",
+   "groupId": "rau_cu_qua",
+   "groupName": "Rau lá, rau củ quả",
+   "subGroupId": "rau_cu_qua",
+   "subGroupName": "Rau lá, rau củ quả",
+   "gramsPerUnit": 85,
+   "unitLabel": "g (1/2 bát con)",
+   "state": "chín",
+   "macrosPerUnit": {
+    "glucid": 4,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 25
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "trai_cay_tuoi_chung",
+   "name": "Trái cây tươi các loại (bỏ vỏ/hạt)",
+   "groupId": "trai_cay",
+   "groupName": "Trái cây / Quả chín",
+   "subGroupId": "trai_cay",
+   "subGroupName": "Trái cây / Quả chín",
+   "gramsPerUnit": 80,
+   "unitLabel": "g",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 8,
+    "protein": 1,
+    "lipid": 0,
+    "kcal": 35
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "chuoi_tay",
+   "name": "Chuối tây (bóc vỏ)",
+   "groupId": "trai_cay",
+   "groupName": "Trái cây / Quả chín",
+   "subGroupId": "trai_cay",
+   "subGroupName": "Trái cây / Quả chín",
+   "gramsPerUnit": 80,
+   "unitLabel": "g (1 quả)",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 8,
+    "protein": 1,
+    "lipid": 0,
+    "kcal": 35
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "tao_tay",
+   "name": "Táo tây (gọt vỏ)",
+   "groupId": "trai_cay",
+   "groupName": "Trái cây / Quả chín",
+   "subGroupId": "trai_cay",
+   "subGroupName": "Trái cây / Quả chín",
+   "gramsPerUnit": 80,
+   "unitLabel": "g (1 quả)",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 8,
+    "protein": 1,
+    "lipid": 0,
+    "kcal": 35
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "du_du",
+   "name": "Đu đủ",
+   "groupId": "trai_cay",
+   "groupName": "Trái cây / Quả chín",
+   "subGroupId": "trai_cay",
+   "subGroupName": "Trái cây / Quả chín",
+   "gramsPerUnit": 80,
+   "unitLabel": "g (1 miếng)",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 8,
+    "protein": 1,
+    "lipid": 0,
+    "kcal": 35
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "buoi",
+   "name": "Bưởi",
+   "groupId": "trai_cay",
+   "groupName": "Trái cây / Quả chín",
+   "subGroupId": "trai_cay",
+   "subGroupName": "Trái cây / Quả chín",
+   "gramsPerUnit": 80,
+   "unitLabel": "g (1 múi)",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 8,
+    "protein": 1,
+    "lipid": 0,
+    "kcal": 35
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "xoai",
+   "name": "Xoài",
+   "groupId": "trai_cay",
+   "groupName": "Trái cây / Quả chín",
+   "subGroupId": "trai_cay",
+   "subGroupName": "Trái cây / Quả chín",
+   "gramsPerUnit": 80,
+   "unitLabel": "g (2 miếng)",
+   "state": "tươi",
+   "macrosPerUnit": {
+    "glucid": 8,
+    "protein": 1,
+    "lipid": 0,
+    "kcal": 35
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "sua_tuoi_khong_duong",
+   "name": "Sữa tươi không đường (Khuyên dùng cho ĐTĐ)",
+   "groupId": "sua",
+   "groupName": "Sữa và chế phẩm sữa",
+   "subGroupId": "sua",
+   "subGroupName": "Sữa và chế phẩm sữa",
+   "gramsPerUnit": 100,
+   "unitLabel": "ml",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 4.4,
+    "protein": 3.2,
+    "lipid": 3.8
+   },
+   "macrosSource": "item",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "sua_chua_co_duong",
+   "name": "Sữa chua có đường",
+   "groupId": "sua",
+   "groupName": "Sữa và chế phẩm sữa",
+   "subGroupId": "sua",
+   "subGroupName": "Sữa và chế phẩm sữa",
+   "gramsPerUnit": 100,
+   "unitLabel": "g (1 hũ)",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 16,
+    "protein": 3.5,
+    "lipid": 3
+   },
+   "macrosSource": "item",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "pho_mai",
+   "name": "Phô mai",
+   "groupId": "sua",
+   "groupName": "Sữa và chế phẩm sữa",
+   "subGroupId": "sua",
+   "subGroupName": "Sữa và chế phẩm sữa",
+   "gramsPerUnit": 15,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": null,
+   "macrosSource": "item",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "dau_an",
+   "name": "Dầu ăn thực vật (Ưu tiên)",
+   "groupId": "dau_mo_bo",
+   "groupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "subGroupId": "dau_mo_bo",
+   "subGroupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "gramsPerUnit": 5,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 0,
+    "lipid": 5,
+    "kcal": 45
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "mo",
+   "name": "Mỡ động vật",
+   "groupId": "dau_mo_bo",
+   "groupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "subGroupId": "dau_mo_bo",
+   "subGroupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "gramsPerUnit": 5,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 0,
+    "lipid": 5,
+    "kcal": 45
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "bo",
+   "name": "Bơ",
+   "groupId": "dau_mo_bo",
+   "groupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "subGroupId": "dau_mo_bo",
+   "subGroupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "gramsPerUnit": 6,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 0,
+    "lipid": 5,
+    "kcal": 45
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "me",
+   "name": "Mè (vừng)",
+   "groupId": "dau_mo_bo",
+   "groupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "subGroupId": "dau_mo_bo",
+   "subGroupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "gramsPerUnit": 8,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 0,
+    "lipid": 5,
+    "kcal": 45
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "lac",
+   "name": "Lạc (đậu phộng)",
+   "groupId": "dau_mo_bo",
+   "groupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "subGroupId": "dau_mo_bo",
+   "subGroupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "gramsPerUnit": 11,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 0,
+    "lipid": 5,
+    "kcal": 45
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "com_dua_gia",
+   "name": "Cơm dừa già",
+   "groupId": "dau_mo_bo",
+   "groupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "subGroupId": "dau_mo_bo",
+   "subGroupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "gramsPerUnit": 12,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 0,
+    "lipid": 5,
+    "kcal": 45
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "duong_cat",
+   "name": "Đường cát",
+   "groupId": "thuc_pham_ngot",
+   "groupName": "Thực phẩm ngọt / Đường",
+   "subGroupId": "thuc_pham_ngot",
+   "subGroupName": "Thực phẩm ngọt / Đường",
+   "gramsPerUnit": 5,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 5,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 20
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "mat_ong",
+   "name": "Mật ong",
+   "groupId": "thuc_pham_ngot",
+   "groupName": "Thực phẩm ngọt / Đường",
+   "subGroupId": "thuc_pham_ngot",
+   "subGroupName": "Thực phẩm ngọt / Đường",
+   "gramsPerUnit": 6,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 5,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 20
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "mach_nha",
+   "name": "Mạch nha",
+   "groupId": "thuc_pham_ngot",
+   "groupName": "Thực phẩm ngọt / Đường",
+   "subGroupId": "thuc_pham_ngot",
+   "subGroupName": "Thực phẩm ngọt / Đường",
+   "gramsPerUnit": 6,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 5,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 20
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "keo",
+   "name": "Kẹo",
+   "groupId": "thuc_pham_ngot",
+   "groupName": "Thực phẩm ngọt / Đường",
+   "subGroupId": "thuc_pham_ngot",
+   "subGroupName": "Thực phẩm ngọt / Đường",
+   "gramsPerUnit": 7,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 5,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 20
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  },
+  {
+   "id": "sua_dac",
+   "name": "Sữa đặc có đường",
+   "groupId": "thuc_pham_ngot",
+   "groupName": "Thực phẩm ngọt / Đường",
+   "subGroupId": "thuc_pham_ngot",
+   "subGroupName": "Thực phẩm ngọt / Đường",
+   "gramsPerUnit": 9,
+   "unitLabel": "g",
+   "state": null,
+   "macrosPerUnit": {
+    "glucid": 5,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 20
+   },
+   "macrosSource": "subGroup",
+   "category": null,
+   "recommendedPriority": null,
+   "nameLowFatTable": null
+  }
+ ],
+ "groupMeta": {
+  "ngu_coc": {
+   "groupName": "Ngũ cốc, khoai củ và sản phẩm chế biến",
+   "recommendedUnitsAdult": "14-17"
+  },
+  "thit_ca_trung_dau": {
+   "groupName": "Thịt, cá, trứng, đậu đỗ",
+   "recommendedUnitsAdult": "5-6"
+  },
+  "rau_cu_qua": {
+   "groupName": "Rau lá, rau củ quả",
+   "recommendedUnitsAdult": "3-4"
+  },
+  "trai_cay": {
+   "groupName": "Trái cây / Quả chín",
+   "recommendedUnitsAdult": "3"
+  },
+  "sua": {
+   "groupName": "Sữa và chế phẩm sữa",
+   "recommendedUnitsAdult": "3-4",
+   "calciumPerUnitMg": 100
+  },
+  "dau_mo_bo": {
+   "groupName": "Dầu, mỡ, bơ, hạt có dầu",
+   "recommendedUnitsAdult": "5-6 (ăn hạn chế)"
+  },
+  "thuc_pham_ngot": {
+   "groupName": "Thực phẩm ngọt / Đường",
+   "recommendedUnitsAdult": "< 5 (ĐTĐ tuýp 2 nên để 0)"
+  }
+ },
+ "subGroupMeta": {
+  "ngu_coc_khoai_cu": {
+   "subGroupName": "Ngũ cốc và khoai củ",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 2,
+    "lipid": 0,
+    "kcal": 90
+   }
+  },
+  "che_bien_khoai_cu": {
+   "subGroupName": "Sản phẩm chế biến của khoai củ",
+   "macrosPerUnit": {
+    "glucid": 20,
+    "protein": 0,
+    "lipid": 0,
+    "kcal": 80
+   }
+  },
+  "beo_it": {
+   "subGroupName": "Nhóm béo ít (Ưu tiên cho ĐTĐ tuýp 2)",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 2.5,
+    "kcal": 50
+   }
+  },
+  "beo_trung_binh": {
+   "subGroupName": "Nhóm béo trung bình",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 5,
+    "kcal": 70
+   }
+  },
+  "beo_nhieu": {
+   "subGroupName": "Nhóm béo nhiều (Hạn chế cho ĐTĐ tuýp 2)",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 7.5,
+    "kcal": 100
+   }
+  },
+  "beo_rat_nhieu": {
+   "subGroupName": "Nhóm béo rất nhiều (Tránh/Hạn chế tối đa)",
+   "macrosPerUnit": {
+    "glucid": 0,
+    "protein": 7,
+    "lipid": 10,
+    "kcal": 120
+   }
+  }
+ },
+ "salt": {
+  "groupName": "Muối và gia vị mặn",
+  "recommendedUnitsAdult": "< 5 (ăn hạn chế, < 5g muối/ ngày)",
+  "items": [
+   {
+    "id": "muoi",
+    "name": "Muối tinh",
+    "gramsPerUnit": 1,
+    "unitLabel": "g"
+   },
+   {
+    "id": "bot_canh",
+    "name": "Bột canh",
+    "gramsPerUnit": 1.5,
+    "unitLabel": "g"
+   },
+   {
+    "id": "nuoc_mam",
+    "name": "Nước mắm",
+    "gramsPerUnit": 5,
+    "unitLabel": "ml"
+   }
+  ]
+ },
+ "water": {
+  "groupName": "Nước uống",
+  "recommendedUnitsAdult": "8-12",
+  "mlPerUnit": 200
+ },
+ "filterCategories": [
+  {
+   "id": "all",
+   "label": "Tất cả"
+  },
+  {
+   "id": "dam_thuc_vat",
+   "label": "Đạm thực vật"
+  },
+  {
+   "id": "thuy_hai_san",
+   "label": "Thủy hải sản"
+  },
+  {
+   "id": "thit_trang_trung",
+   "label": "Thịt trắng & Lòng trắng trứng"
+  },
+  {
+   "id": "thit_do_nac",
+   "label": "Thịt đỏ nạc & Chế biến nạc"
+  }
+ ],
+ "lowFatMacros": {
+  "glucid": 0,
+  "protein": 7,
+  "lipid": 2.5,
+  "kcal": 50
+ }
+}

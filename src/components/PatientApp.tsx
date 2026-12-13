@@ -12,6 +12,7 @@ import BarcodeScan from './BarcodeScan';
 import DishBank from './DishBank';
 import Reminders from './Reminders';
 import ScanHistory from './ScanHistory';
+import DvcdPlanner from './DvcdPlanner';
 import SurveyTab from './SurveyTab';
 import { supabase } from '../lib/supabaseClient';
 
@@ -28,7 +29,7 @@ async function fetchSurveyScores(): Promise<{ dics: number | null; sdsca: number
   return out;
 }
 
-type Tab = 'overview' | 'planner' | 'scan' | 'scanhistory' | 'barcode' | 'bank' | 'diary' | 'reminders' | 'survey' | 'profile';
+type Tab = 'overview' | 'planner' | 'dvcd' | 'scan' | 'scanhistory' | 'barcode' | 'bank' | 'diary' | 'reminders' | 'survey' | 'profile';
 
 type Props = {
   profile: Profile | null;
@@ -50,13 +51,11 @@ type Props = {
   onSaveProfile: (patch: Partial<Profile>) => Promise<void>;
 };
 
-const today = (): string => new Date().toISOString().slice(0, 10);
 
 export default function PatientApp(props: Props) {
   const [tab, setTab] = useState<Tab>('overview');
   const [navOpen, setNavOpen] = useState(false);
   const [surveyScores, setSurveyScores] = useState<{ dics: number | null; sdsca: number | null } | null>(null);
-  const date = today();
 
   useEffect(() => {
     if (tab === 'overview') void fetchSurveyScores().then(setSurveyScores);
@@ -83,6 +82,7 @@ export default function PatientApp(props: Props) {
           {([
             ['overview', 'Tổng quan', <Activity size={19} key="i" />],
             ['planner', 'Thực đơn', <Utensils size={19} key="i" />],
+            ['dvcd', 'Thực đơn ĐVCĐ', <Salad size={19} key="i" />],
             ['scan', 'Quét nhanh bữa ăn', <Camera size={19} key="i" />],
             ['scanhistory', 'Lịch sử quét', <History size={19} key="i" />],
             ['barcode', 'Quét mã vạch', <ScanBarcode size={19} key="i" />],
@@ -206,9 +206,11 @@ export default function PatientApp(props: Props) {
             />
           )}
 
+          {tab === 'dvcd' && <DvcdPlanner profile={props.profile} />}
+
           {tab === 'scan' && <ScanMeal palmCm={props.profile?.palm_cm ?? null} onSaveDiary={props.onSaveScanDiary} />}
 
-          {tab === 'scanhistory' && <ScanHistory diary={props.diary} canEdit={props.profile?.study_group !== 'control'} />}
+          {tab === 'scanhistory' && <ScanHistory diary={props.diary} />}
 
           {tab === 'barcode' && <BarcodeScan onSaved={() => { /* đã lưu trong hàm con */ }} />}
 
